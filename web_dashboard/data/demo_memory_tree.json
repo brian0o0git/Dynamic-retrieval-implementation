@@ -1,0 +1,162 @@
+{
+  "memoryBlock": {
+    "id": "MB-0714",
+    "title": "Memory Block",
+    "subtitle": "Impression Tree / 0714 canonical demo"
+  },
+  "defaultEpisodeCode": "EP-17",
+  "episodeOptions": [
+    { "code": "EP-17", "label": "EP-17 / canonical: 坎 -> 乾" },
+    { "code": "EP-32", "label": "EP-32 / alternate branch" },
+    { "code": "EP-08", "label": "EP-08 / secondary support" },
+    { "code": "EP-45", "label": "EP-45 / pruned demo" },
+    { "code": "EP-11", "label": "EP-11 / shared branch" },
+    { "code": "EP-52", "label": "EP-52 / low match" },
+    { "code": "EP-09", "label": "EP-09 / low match" },
+    { "code": "EP-18", "label": "EP-18 / near miss" },
+    { "code": "EP-07", "label": "EP-07 / archive branch" }
+  ],
+  "canonicalChain": {
+    "observations": ["RO-000001", "RO-000002", "RO-000003"],
+    "logs": [
+      {
+        "id": "LOGI-000001",
+        "code": "LOG-21",
+        "transition": "坎 -> 巽",
+        "note": "external_transition and basin_route_evidence preserved separately"
+      },
+      {
+        "id": "LOGI-000002",
+        "code": "LOG-33",
+        "transition": "巽 -> 乾",
+        "note": "second finalized Log in the canonical LogSequence"
+      }
+    ],
+    "episode": {
+      "id": "EPI-000001",
+      "code": "EP-17",
+      "transition": "坎 -> 乾",
+      "logSequence": ["LOG-21", "LOG-33"]
+    },
+    "pattern": "PAT-000001",
+    "impression": "IMP-000001",
+    "retrieval": { "query": "RQ-000001", "result": "RR-000001", "trace": "RT-000001" },
+    "learning": { "candidate": "LC-000001", "mutation": "MUT-000001", "audit": "AUD-000001" }
+  },
+  "retrievalSteps": [
+    { "id": "episode-in", "title": "New Episode Code In", "note": "讀入 EP-xx 查詢" },
+    { "id": "leaf", "title": "Leaf Activation", "note": "Episode 葉節點亮起" },
+    { "id": "pattern", "title": "Pattern Matching", "note": "父層 Pattern 比對" },
+    { "id": "pruning", "title": "Branch Pruning", "note": "不相容分支淡出" },
+    { "id": "convergence", "title": "Impression Convergence", "note": "收斂到最佳 Impression" },
+    { "id": "count", "title": "Update Count Sequence", "note": "顯示審核後計數序列" },
+    { "id": "complete", "title": "Retrieval Complete", "note": "結果與 trace 完成" }
+  ],
+  "impressions": [
+    {
+      "id": "IMP-000001",
+      "label": "Impression A",
+      "title": "canonical adaptive growth",
+      "family": "family-a",
+      "confidence": 0.94,
+      "occurrenceCount": 4,
+      "patterns": [
+        {
+          "id": "PAT-000001",
+          "label": "Pattern P1",
+          "supportCount": 2,
+          "episodes": [
+            {
+              "id": "EPI-000001",
+              "code": "EP-17",
+              "label": "坎 -> 乾",
+              "logSequence": ["LOG-21", "LOG-33"],
+              "canonical": true
+            },
+            {
+              "id": "EPI-000032",
+              "code": "EP-32",
+              "label": "branch echo",
+              "logSequence": ["LOG-12", "LOG-32"]
+            }
+          ]
+        },
+        {
+          "id": "PAT-000002",
+          "label": "Pattern P2",
+          "supportCount": 2,
+          "episodes": [
+            {
+              "id": "EPI-000008",
+              "code": "EP-08",
+              "label": "secondary basin",
+              "logSequence": ["LOG-08"]
+            },
+            {
+              "id": "EPI-000017B",
+              "code": "EP-17",
+              "label": "reviewed repeat",
+              "logSequence": ["LOG-21", "LOG-33"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IMP-000002",
+      "label": "Impression B",
+      "title": "contrast regulation",
+      "family": "family-b",
+      "confidence": 0.72,
+      "occurrenceCount": 2,
+      "patterns": [
+        {
+          "id": "PAT-000003",
+          "label": "Pattern P3",
+          "supportCount": 1,
+          "episodes": [
+            { "id": "EPI-000045", "code": "EP-45", "label": "alternate cycle", "logSequence": ["LOG-45"] },
+            { "id": "EPI-000011", "code": "EP-11", "label": "shared signal", "logSequence": ["LOG-11"] }
+          ]
+        },
+        {
+          "id": "PAT-000004",
+          "label": "Pattern P4",
+          "supportCount": 1,
+          "episodes": [
+            { "id": "EPI-000052", "code": "EP-52", "label": "low match", "logSequence": ["LOG-52"] },
+            { "id": "EPI-000009", "code": "EP-09", "label": "archive basin", "logSequence": ["LOG-09"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IMP-000003",
+      "label": "Impression C",
+      "title": "near-neighbor cluster",
+      "family": "family-c",
+      "confidence": 0.68,
+      "occurrenceCount": 2,
+      "patterns": [
+        {
+          "id": "PAT-000005",
+          "label": "Pattern P5",
+          "supportCount": 1,
+          "episodes": [
+            { "id": "EPI-000032C", "code": "EP-32", "label": "near repeat", "logSequence": ["LOG-32"] },
+            { "id": "EPI-000018", "code": "EP-18", "label": "near miss", "logSequence": ["LOG-18"] }
+          ]
+        },
+        {
+          "id": "PAT-000006",
+          "label": "Pattern P6",
+          "supportCount": 1,
+          "episodes": [
+            { "id": "EPI-000011C", "code": "EP-11", "label": "shared signal", "logSequence": ["LOG-11"] },
+            { "id": "EPI-000007", "code": "EP-07", "label": "archive leaf", "logSequence": ["LOG-07"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

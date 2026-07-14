@@ -1,0 +1,42 @@
+{
+  "sprint1": {
+    "title": "Sprint 1: registry / validation foundation",
+    "status": "pending",
+    "summary": "確認四個 registry manifest 可讀，基礎 invariant 存在。",
+    "examples": ["CB-INDEX v2.2", "CONST-INDEX v2.1", "SCHEMA-INDEX v1.0", "RFC-INDEX v1.0"],
+    "checks": [
+      "docs/codebooks exists",
+      "docs/constitution exists",
+      "docs/schemas exists",
+      "docs/rfc exists"
+    ]
+  },
+  "sprint2": {
+    "title": "Sprint 2: observation -> log -> episode",
+    "status": "pending",
+    "summary": "人工觀測形成兩筆 finalized Log，並保留成 Episode 的 LogSequence。",
+    "examples": ["RO-000001", "RO-000002", "RO-000003", "LOG-21", "LOG-33", "EP-17"],
+    "checks": ["LOG-21 is not EP-17", "EpisodeCode64 does not replace LogSequence"]
+  },
+  "sprint3": {
+    "title": "Sprint 3: pattern -> impression",
+    "status": "pending",
+    "summary": "finalized Episode 可形成 Pattern，approved Pattern 可形成 Impression。",
+    "examples": ["EPI-000001", "PAT-000001", "IMP-000001"],
+    "checks": ["source_episode_refs preserved", "source_pattern_refs preserved"]
+  },
+  "sprint4": {
+    "title": "Sprint 4: retrieval runtime",
+    "status": "pending",
+    "summary": "Retrieval 只讀取，不直接更新 count 或產生 MutationRecord。",
+    "examples": ["RQ-000001", "RR-000001", "RT-000001", "top match: IMP-000001"],
+    "checks": ["branch pruning is visual only", "read_only_validation all false"]
+  },
+  "sprint5": {
+    "title": "Sprint 5: learning gate",
+    "status": "pending",
+    "summary": "RetrievalResult 可提出 LearningCandidate；正式 mutation 需 approved candidate 與 AuditRecord。",
+    "examples": ["LC-000001", "MUT-000001", "AUD-000001"],
+    "checks": ["MutationRecord references approved LearningCandidate", "AuditRecord append-only"]
+  }
+}

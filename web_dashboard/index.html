@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>0714-MEMORY | VET-C 記憶樹驗證儀表板</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">0714-MEMORY / Sprint 6</p>
+        <h1>VET-C 記憶樹與檢索流程驗證</h1>
+      </div>
+      <div class="header-status" id="dataStatus">載入展示資料中</div>
+    </header>
+
+    <main class="dashboard-shell">
+      <section class="tree-stage" aria-labelledby="treeTitle">
+        <div class="stage-heading">
+          <div>
+            <p class="eyebrow">Memory Block -> Impression Tree</p>
+            <h2 id="treeTitle">記憶區塊階層圖</h2>
+          </div>
+          <div class="legend" aria-label="圖例">
+            <span><i class="legend-dot active-dot"></i>活化路徑</span>
+            <span><i class="legend-dot prune-dot"></i>剪枝</span>
+            <span><i class="legend-dot neutral-dot"></i>候選</span>
+          </div>
+        </div>
+        <div class="tree-canvas" id="treeCanvas" aria-live="polite"></div>
+      </section>
+
+      <section class="flow-strip" aria-labelledby="flowTitle">
+        <div class="stage-heading compact">
+          <div>
+            <p class="eyebrow">Dynamic Retrieval</p>
+            <h2 id="flowTitle">動態檢索流程</h2>
+          </div>
+        </div>
+        <ol class="flow-steps" id="flowSteps"></ol>
+      </section>
+
+      <section class="lower-grid">
+        <section class="panel controls-panel" aria-labelledby="controlTitle">
+          <h2 id="controlTitle">Episode 輸入與控制</h2>
+          <label for="episodeSelect">選擇 EpisodeCode</label>
+          <div class="control-row">
+            <select id="episodeSelect"></select>
+            <input id="episodeInput" type="text" placeholder="例如 EP-17" aria-label="手動輸入 EpisodeCode" />
+          </div>
+          <div class="button-row">
+            <button id="randomButton" type="button" title="隨機選擇 Episode">⟳ 隨機</button>
+            <button id="startButton" type="button" title="開始檢索">▶ 開始</button>
+            <button id="stepButton" type="button" title="下一步播放">→ 單步</button>
+            <button id="resetButton" type="button" title="重設檢索狀態">↺ 重設</button>
+          </div>
+          <button class="wide-button" id="runCanonicalButton" type="button">執行 canonical validation demo</button>
+        </section>
+
+        <section class="panel progress-panel" aria-labelledby="progressTitle">
+          <h2 id="progressTitle">檢索進度</h2>
+          <dl class="status-list" id="progressList"></dl>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="resultTitle">
+          <h2 id="resultTitle">收斂結果</h2>
+          <div id="resultSummary" class="result-summary"></div>
+        </section>
+
+        <section class="panel count-panel" aria-labelledby="countTitle">
+          <h2 id="countTitle">Count Sequence</h2>
+          <div id="countSequence"></div>
+        </section>
+      </section>
+
+      <section class="validation-panel" aria-labelledby="validationTitle">
+        <div class="stage-heading compact">
+          <div>
+            <p class="eyebrow">Sprint 1-5 Contracts</p>
+            <h2 id="validationTitle">Sprint 驗證面板</h2>
+          </div>
+          <div class="validation-buttons">
+            <button data-validation="all" type="button">Run All</button>
+            <button data-validation="sprint1" type="button">Sprint 1</button>
+            <button data-validation="sprint2" type="button">Sprint 2</button>
+            <button data-validation="sprint3" type="button">Sprint 3</button>
+            <button data-validation="sprint4" type="button">Sprint 4</button>
+            <button data-validation="sprint5" type="button">Sprint 5</button>
+          </div>
+        </div>
+        <div class="validation-grid" id="validationGrid"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

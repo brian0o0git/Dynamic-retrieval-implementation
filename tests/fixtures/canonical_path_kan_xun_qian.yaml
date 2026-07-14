@@ -1,0 +1,45 @@
+bagua_path:
+  - 坎
+  - 巽
+  - 乾
+external_state_path:
+  - [缺水, 過火, 缺木]
+  - [過水, 過火, 缺木]
+  - [過水, 過火, 過木]
+observations:
+  - observation_id: RO-000001
+    external_bagua: 坎
+    internal_sixiang: 防守
+  - observation_id: RO-000002
+    external_bagua: 巽
+    internal_sixiang: 專家
+  - observation_id: RO-000003
+    external_bagua: 乾
+    internal_sixiang: 專家
+log_sequence:
+  - log_instance_id: LOGI-000001
+    log_code_ref: LOG-21
+    lower_bagua: 坎
+    upper_bagua: 巽
+  - log_instance_id: LOGI-000002
+    log_code_ref: LOG-33
+    lower_bagua: 巽
+    upper_bagua: 乾
+episode_code:
+  episode_instance_id: EPI-000001
+  episode_code_ref: EP-17
+  start_bagua: 坎
+  end_bagua: 乾
+basin_route_evidence_example:
+  bagua: 坎
+  internal_mode: 防守
+  route_source: CB-04
+  route_path:
+    - 缺水
+    - 缺木
+    - 過火
+    - 缺水
+    - 過土
+    - 過金
+    - 缺水
+  usage: auxiliary_evidence
