@@ -75,7 +75,6 @@ CB-07 提供：
 semantic_hexagram_ref
 上下卦融合 Regime 卦辭
 融合語意摘要
-易經卦名 / 白話卦辭
 ```
 
 注意：

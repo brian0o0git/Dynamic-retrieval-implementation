@@ -1,98 +1,240 @@
 <!doctype html>
 <html lang="zh-Hant">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>0714-MEMORY | VET-C 記憶樹驗證儀表板</title>
+    <title>0714-MEMORY | Unified Memory Dashboard</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="app-header">
       <div>
-        <p class="eyebrow">0714-MEMORY / Sprint 6</p>
-        <h1>VET-C 記憶樹與檢索流程驗證</h1>
+        <p class="eyebrow">0714-MEMORY / Unified Dashboard</p>
+        <h1>三頁共用記憶儀表板</h1>
       </div>
-      <div class="header-status" id="dataStatus">載入展示資料中</div>
+      <div class="header-actions">
+        <span id="saveStatus" class="status-pill">本機狀態準備中</span>
+        <button id="resetStateButton" type="button">重置</button>
+      </div>
     </header>
 
+    <nav class="page-tabs" aria-label="儀表板分頁">
+      <button class="tab-button" type="button" data-page-tab="proposal">Proposal</button>
+      <button class="tab-button" type="button" data-page-tab="learning">Learning Tree</button>
+      <button class="tab-button" type="button" data-page-tab="retrieval">Retrieval</button>
+    </nav>
+
     <main class="dashboard-shell">
-      <section class="tree-stage" aria-labelledby="treeTitle">
-        <div class="stage-heading">
+      <section id="page-proposal" class="page-panel" data-page="proposal" aria-labelledby="proposalTitle">
+        <div class="page-heading">
           <div>
-            <p class="eyebrow">Memory Block -> Impression Tree</p>
-            <h2 id="treeTitle">記憶區塊階層圖</h2>
+            <p class="eyebrow">Page 1</p>
+            <h2 id="proposalTitle">Proposal Generator / LogSequence Builder</h2>
           </div>
-          <div class="legend" aria-label="圖例">
-            <span><i class="legend-dot active-dot"></i>活化路徑</span>
-            <span><i class="legend-dot prune-dot"></i>剪枝</span>
-            <span><i class="legend-dot neutral-dot"></i>候選</span>
-          </div>
+          <button type="button" data-popup-kind="episode">Episode 語意</button>
         </div>
-        <div class="tree-canvas" id="treeCanvas" aria-live="polite"></div>
+
+        <div class="layout-grid proposal-grid">
+          <section class="panel">
+            <h3>情境</h3>
+            <label for="scenarioSelect">選擇提案情境</label>
+            <select id="scenarioSelect"></select>
+            <p id="scenarioNote" class="note-box"></p>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-title-row">
+              <h3>LogSequence</h3>
+              <div class="button-row inline-actions">
+                <button id="proposalAddLogButton" type="button">新增 Log</button>
+                <button id="proposalCanonicalButton" type="button">載入 canonical</button>
+              </div>
+            </div>
+            <div id="proposalLogRows" class="log-builder"></div>
+            <div id="proposalContinuity" class="status-box"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Episode 推導</h3>
+            <button id="proposalEpisodeBadge" class="code-badge" type="button" data-popup-kind="episode">等待 LogSequence</button>
+            <dl id="proposalEpisodeDetails" class="kv-list"></dl>
+          </section>
+
+          <section class="panel">
+            <h3>來源與目標</h3>
+            <div class="form-grid">
+              <label for="proposalRetrievalSelect">RetrievalResult</label>
+              <select id="proposalRetrievalSelect"></select>
+              <label for="proposalImpressionSelect">Top Impression</label>
+              <select id="proposalImpressionSelect"></select>
+              <label for="proposalPatternSelect">Top Pattern</label>
+              <select id="proposalPatternSelect"></select>
+              <label for="proposalRoutingSelect">決策路由</label>
+              <select id="proposalRoutingSelect">
+                <option value="update_existing_pattern_support">更新既有 Pattern</option>
+                <option value="create_pattern_under_existing_impression">在既有 Impression 下新增 Pattern</option>
+                <option value="create_new_impression_with_first_pattern">新增 Impression 與首個 Pattern</option>
+                <option value="correction_pattern_or_impression">修正既有 Pattern / Impression</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>決策表</h3>
+            <div id="decisionTable" class="decision-table"></div>
+            <div class="button-row">
+              <button id="generateProposalButton" type="button">產生提案</button>
+              <button id="sendToLearningButton" type="button">送到 Learning Gate</button>
+            </div>
+          </section>
+
+          <section class="panel wide-panel">
+            <h3>LearningCandidate 預覽</h3>
+            <pre id="candidatePreview" class="preview-block">尚未產生提案</pre>
+          </section>
+
+          <section class="panel">
+            <h3>Page 1 驗證</h3>
+            <div id="proposalValidationList" class="check-list"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Proposal History</h3>
+            <ol id="proposalHistory" class="event-list"></ol>
+          </section>
+        </div>
       </section>
 
-      <section class="flow-strip" aria-labelledby="flowTitle">
-        <div class="stage-heading compact">
+      <section id="page-learning" class="page-panel" data-page="learning" aria-labelledby="learningTitle">
+        <div class="page-heading">
           <div>
-            <p class="eyebrow">Dynamic Retrieval</p>
-            <h2 id="flowTitle">動態檢索流程</h2>
+            <p class="eyebrow">Page 2</p>
+            <h2 id="learningTitle">Pattern / Impression Learning Growth Simulator</h2>
           </div>
+          <span id="learningStepPill" class="status-pill">等待提案</span>
         </div>
-        <ol class="flow-steps" id="flowSteps"></ol>
+
+        <div class="layout-grid learning-grid">
+          <section class="panel wide-panel">
+            <h3>目前 LearningCandidate</h3>
+            <pre id="activeCandidatePanel" class="preview-block">尚未從 Page 1 接收提案</pre>
+            <div class="button-row">
+              <button id="approveCandidateButton" type="button">核准</button>
+              <button id="createMutationButton" type="button">建立 Mutation</button>
+              <button id="appendAuditButton" type="button">寫入 Audit</button>
+              <button id="applyMutationButton" type="button">更新記憶樹</button>
+            </div>
+            <div class="button-row">
+              <button id="runLearningFlowButton" type="button">完整流程</button>
+              <button id="addPatternScenarioButton" type="button">重複新增 Pattern</button>
+              <button id="addImpressionScenarioButton" type="button">重複新增 Impression</button>
+              <button id="resetSessionButton" type="button">重置本頁</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>Pipeline</h3>
+            <div id="learningPipeline" class="pipeline"></div>
+          </section>
+
+          <section class="panel tree-panel wide-panel">
+            <h3>Growth Tree</h3>
+            <div id="learningTree" class="tree-canvas"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Before / After</h3>
+            <div id="learningDiff" class="diff-grid"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Growth Summary</h3>
+            <dl id="growthSummary" class="kv-list"></dl>
+          </section>
+
+          <section class="panel">
+            <h3>Mutation / Audit</h3>
+            <ol id="mutationAuditList" class="event-list"></ol>
+          </section>
+        </div>
       </section>
 
-      <section class="lower-grid">
-        <section class="panel controls-panel" aria-labelledby="controlTitle">
-          <h2 id="controlTitle">Episode 輸入與控制</h2>
-          <label for="episodeSelect">選擇 EpisodeCode</label>
-          <div class="control-row">
-            <select id="episodeSelect"></select>
-            <input id="episodeInput" type="text" placeholder="例如 EP-17" aria-label="手動輸入 EpisodeCode" />
+      <section id="page-retrieval" class="page-panel" data-page="retrieval" aria-labelledby="retrievalTitle">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Page 3</p>
+            <h2 id="retrievalTitle">Dynamic Retrieval Dashboard</h2>
           </div>
-          <div class="button-row">
-            <button id="randomButton" type="button" title="隨機選擇 Episode">⟳ 隨機</button>
-            <button id="startButton" type="button" title="開始檢索">▶ 開始</button>
-            <button id="stepButton" type="button" title="下一步播放">→ 單步</button>
-            <button id="resetButton" type="button" title="重設檢索狀態">↺ 重設</button>
+          <div class="button-row inline-actions">
+            <button id="runRetrievalButton" type="button">開始</button>
+            <button id="retrievalStepButton" type="button">下一步</button>
+            <button id="retrievalResetButton" type="button">重置</button>
           </div>
-          <button class="wide-button" id="runCanonicalButton" type="button">執行 canonical validation demo</button>
-        </section>
+        </div>
 
-        <section class="panel progress-panel" aria-labelledby="progressTitle">
-          <h2 id="progressTitle">檢索進度</h2>
-          <dl class="status-list" id="progressList"></dl>
-        </section>
+        <div class="layout-grid retrieval-grid">
+          <section class="panel wide-panel">
+            <div class="panel-title-row">
+              <h3>Retrieval LogSequence Builder</h3>
+              <div class="button-row inline-actions">
+                <button id="retrievalAddLogButton" type="button">新增 Log</button>
+                <button id="retrievalCanonicalButton" type="button">載入 canonical</button>
+              </div>
+            </div>
+            <div id="retrievalLogRows" class="log-builder"></div>
+            <div id="retrievalContinuity" class="status-box"></div>
+          </section>
 
-        <section class="panel result-panel" aria-labelledby="resultTitle">
-          <h2 id="resultTitle">收斂結果</h2>
-          <div id="resultSummary" class="result-summary"></div>
-        </section>
+          <section class="panel">
+            <h3>Episode 查詢</h3>
+            <button id="retrievalEpisodeBadge" class="code-badge" type="button" data-popup-kind="retrieval-episode">等待 LogSequence</button>
+            <dl id="retrievalQueryDetails" class="kv-list"></dl>
+          </section>
 
-        <section class="panel count-panel" aria-labelledby="countTitle">
-          <h2 id="countTitle">Count Sequence</h2>
-          <div id="countSequence"></div>
-        </section>
+          <section class="panel wide-panel">
+            <h3>Memory Tree</h3>
+            <div id="retrievalTree" class="tree-canvas"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Retrieval Flow</h3>
+            <div id="retrievalFlow" class="pipeline"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Retrieval Progress</h3>
+            <dl id="retrievalProgressPanel" class="kv-list"></dl>
+          </section>
+
+          <section class="panel">
+            <h3>Convergence Result</h3>
+            <div id="retrievalResultPanel" class="result-stack"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Count Sequence</h3>
+            <div id="countSequence" class="result-stack"></div>
+          </section>
+        </div>
       </section>
 
       <section class="validation-panel" aria-labelledby="validationTitle">
-        <div class="stage-heading compact">
-          <div>
-            <p class="eyebrow">Sprint 1-5 Contracts</p>
-            <h2 id="validationTitle">Sprint 驗證面板</h2>
-          </div>
-          <div class="validation-buttons">
-            <button data-validation="all" type="button">Run All</button>
-            <button data-validation="sprint1" type="button">Sprint 1</button>
-            <button data-validation="sprint2" type="button">Sprint 2</button>
-            <button data-validation="sprint3" type="button">Sprint 3</button>
-            <button data-validation="sprint4" type="button">Sprint 4</button>
-            <button data-validation="sprint5" type="button">Sprint 5</button>
-          </div>
+        <div class="panel-title-row">
+          <h2 id="validationTitle">Unified Validation</h2>
+          <button id="runValidationButton" type="button">重新檢查</button>
         </div>
-        <div class="validation-grid" id="validationGrid"></div>
+        <div id="validationGrid" class="validation-grid"></div>
       </section>
     </main>
 
+    <dialog id="semanticDialog" class="semantic-dialog">
+      <form method="dialog">
+        <button class="dialog-close" type="submit">關閉</button>
+      </form>
+      <div id="semanticDialogBody"></div>
+    </dialog>
+
+    <script src="data/cb07_semantic_hexagram64.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

@@ -1,0 +1,124 @@
+{
+  "codebooks": {
+    "baguaOrder": [
+      { "id": "QIAN", "index": 1, "name": "乾", "promptLabel": "銋?", "bits": "111" },
+      { "id": "DUI", "index": 2, "name": "兌", "promptLabel": "??", "bits": "101" },
+      { "id": "KAN", "index": 3, "name": "坎", "promptLabel": "??", "bits": "010" },
+      { "id": "KUN", "index": 4, "name": "坤", "promptLabel": "??", "bits": "000" },
+      { "id": "XUN", "index": 5, "name": "巽", "promptLabel": "撌?", "bits": "110" },
+      { "id": "GEN", "index": 6, "name": "艮", "promptLabel": "??", "bits": "100" },
+      { "id": "ZHEN", "index": 7, "name": "震", "promptLabel": "??", "bits": "001" },
+      { "id": "LI", "index": 8, "name": "離", "promptLabel": "??", "bits": "011" }
+    ],
+    "bits": {
+      "QIAN": "111",
+      "DUI": "101",
+      "KAN": "010",
+      "KUN": "000",
+      "XUN": "110",
+      "GEN": "100",
+      "ZHEN": "001",
+      "LI": "011"
+    },
+    "canonicalMappings": {
+      "KAN->XUN": "LOG-21",
+      "XUN->QIAN": "LOG-33",
+      "KAN->QIAN": "EP-17"
+    },
+    "semanticEntries": {
+      "LOG-21": {
+        "code": "LOG-21",
+        "semanticRef": "SEMHEX-21",
+        "title": "坎到巽的 canonical Log",
+        "summary": "從求生探索找到成長路徑",
+        "curatedSummary": "敺?颲刻??西粥???瑟輔??"
+      },
+      "LOG-33": {
+        "code": "LOG-33",
+        "semanticRef": "SEMHEX-33",
+        "title": "巽到乾的 canonical Log",
+        "summary": "XUN -> QIAN resolves to LOG-33, not LOG-37."
+      },
+      "EP-17": {
+        "code": "EP-17",
+        "semanticRef": "SEMHEX-17",
+        "title": "坎到乾的 canonical Episode",
+        "summary": "從求生探索升級為大局洞察。EpisodeCode is a summary and never replaces the LogSequence."
+      }
+    }
+  },
+  "proposalState": {
+    "scenarioId": "update-pattern",
+    "logRows": [
+      { "lower": "KAN", "upper": "XUN" },
+      { "lower": "XUN", "upper": "QIAN" }
+    ],
+    "retrievalId": "RR-000001",
+    "impressionId": "IMP-000001",
+    "patternId": "PAT-000001",
+    "routingIntent": "update_existing_pattern_support",
+    "currentLearningCandidate": null,
+    "proposalHistory": []
+  },
+  "memoryState": {
+    "impressions": [
+      {
+        "id": "IMP-000001",
+        "label": "Impression A",
+        "patterns": [
+          {
+            "id": "PAT-000001",
+            "episodes": [
+              {
+                "id": "EPI-000001",
+                "code": "EP-17",
+                "logSequence": ["LOG-21", "LOG-33"]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "episodes": ["EPI-000001"],
+    "logs": ["LOG-21", "LOG-33"],
+    "learningCandidates": [],
+    "mutationRecords": [],
+    "auditRecords": []
+  },
+  "retrievalState": {
+    "currentQuery": null,
+    "currentResult": null,
+    "currentTrace": null,
+    "currentStep": 0,
+    "status": "idle",
+    "activeEpisodeCode": "EP-17",
+    "logSequence": [
+      { "lower": "KAN", "upper": "XUN" },
+      { "lower": "XUN", "upper": "QIAN" }
+    ],
+    "highlights": [],
+    "pruned": [],
+    "visualState": {
+      "activeEpisodes": [],
+      "matchedPatterns": [],
+      "matchedImpressions": [],
+      "prunedImpressions": [],
+      "prunedPatterns": [],
+      "prunedEpisodes": [],
+      "convergedImpression": null,
+      "updatedPattern": null
+    }
+  },
+  "learningState": {
+    "activeLearningCandidate": null,
+    "activeMutationRecord": null,
+    "activeAuditRecord": null,
+    "currentStep": "waiting",
+    "growthHistory": [],
+    "growthSummary": {}
+  },
+  "uiState": {
+    "activePage": "proposal",
+    "selectedPopup": null
+  }
+}
