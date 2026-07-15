@@ -22,13 +22,13 @@ const SEED_STATE = {
   codebooks: {
     baguaOrder: [
       { id: "QIAN", index: 1, name: "乾", promptLabel: "銋?", bits: "111", externalState: { water: "on", fire: "on", wood: "on" } },
-      { id: "DUI", index: 2, name: "兌", promptLabel: "??", bits: "101", externalState: { water: "on", fire: "off", wood: "on" } },
+      { id: "LI", index: 2, name: "離", promptLabel: "??", bits: "101", externalState: { water: "on", fire: "off", wood: "on" } },
       { id: "KAN", index: 3, name: "坎", promptLabel: "??", bits: "010", externalState: { water: "off", fire: "on", wood: "off" } },
       { id: "KUN", index: 4, name: "坤", promptLabel: "??", bits: "000", externalState: { water: "off", fire: "off", wood: "off" } },
       { id: "XUN", index: 5, name: "巽", promptLabel: "撌?", bits: "110", externalState: { water: "on", fire: "on", wood: "off" } },
       { id: "GEN", index: 6, name: "艮", promptLabel: "??", bits: "100", externalState: { water: "on", fire: "off", wood: "off" } },
       { id: "ZHEN", index: 7, name: "震", promptLabel: "??", bits: "001", externalState: { water: "off", fire: "off", wood: "on" } },
-      { id: "LI", index: 8, name: "離", promptLabel: "??", bits: "011", externalState: { water: "off", fire: "on", wood: "on" } }
+      { id: "DUI", index: 8, name: "兌", promptLabel: "??", bits: "011", externalState: { water: "off", fire: "on", wood: "on" } }
     ],
     sixiangModes: {
       QIAN: { lower: { mode: "混亂", bits: "00", plain: "缺土、缺金" }, upper: { mode: "專家", bits: "11", plain: "過土、過金" } },
@@ -194,6 +194,11 @@ const SEED_STATE = {
       prunedEpisodes: [],
       convergedImpression: null,
       updatedPattern: null
+    },
+    playback: {
+      intervalMs: 1000,
+      loop: false,
+      running: false
     }
   },
   learningState: {
@@ -201,6 +206,11 @@ const SEED_STATE = {
     activeMutationRecord: null,
     activeAuditRecord: null,
     currentStep: "waiting",
+    autoGate: {
+      mode: "assisted_auto",
+      motifCounters: {},
+      lastDecision: null
+    },
     growthHistory: [],
     growthSummary: {}
   },
@@ -222,6 +232,7 @@ const SEED_STATE = {
 
 let state = loadDashboardState();
 const els = {};
+let retrievalPlaybackTimer = null;
 
 const RETRIEVAL_STEPS = [
   { id: "episode-in", title: "New Episode Code In", label: "Episode Code 輸入", note: "把目前 LogSequence 推導出的 EpisodeCode 放入檢索流程。" },
@@ -263,6 +274,89 @@ function pairDisplayLabel(lowerId, upperId) {
   return `${cleanBaguaName(lowerId)} -> ${cleanBaguaName(upperId)}`;
 }
 
+function normalizeBaguaEntry(entry, fallbackIndex = 1) {
+  return {
+    ...entry,
+    index: Number(entry.index || fallbackIndex),
+    name: entry.name || entry.label || BAGUA_DISPLAY_NAMES[entry.id] || entry.id,
+    label: entry.label || entry.name || BAGUA_DISPLAY_NAMES[entry.id] || entry.id,
+    promptLabel: entry.promptLabel || entry.label || entry.name || entry.id,
+    externalState: entry.externalState || { water: "off", fire: "off", wood: "off" }
+  };
+}
+
+function loadBaguaCodebook() {
+  const entries = window.CB01_EXTERNAL_BAGUA?.entries;
+  return Array.isArray(entries) && entries.length === 8
+    ? entries.map((entry, index) => normalizeBaguaEntry(entry, index + 1))
+    : [];
+}
+
+function loadPositionModeCodebook() {
+  return window.CB03_BAGUA_POSITION_MODES?.entries || {};
+}
+
+function loadLogCodebook() {
+  return window.CB05_LOGCODE64?.entries || {};
+}
+
+function loadEpisodeCodebook() {
+  return window.CB06_EPISODECODE64?.entries || {};
+}
+
+function loadRouteCodebook() {
+  return window.CB04_ROUTE_CANDIDATES?.routes || [];
+}
+
+function activeBaguaOrder() {
+  const exported = loadBaguaCodebook();
+  const fallback = state?.codebooks?.baguaOrder || SEED_STATE.codebooks.baguaOrder;
+  return exported.length ? exported : fallback.map((entry, index) => normalizeBaguaEntry(entry, index + 1));
+}
+
+function buildCodeLookupTables(entries) {
+  const codeToPair = {};
+  const pairToCode = {};
+  Object.values(entries).forEach((entry) => {
+    const pairKey = `${entry.lower_bagua}->${entry.upper_bagua}`;
+    codeToPair[entry.id] = { lower: entry.lower_bagua, upper: entry.upper_bagua, entry };
+    pairToCode[pairKey] = entry;
+  });
+  return { codeToPair, pairToCode };
+}
+
+function logCodeLookup() {
+  return buildCodeLookupTables(loadLogCodebook());
+}
+
+function episodeCodeLookup() {
+  return buildCodeLookupTables(loadEpisodeCodebook());
+}
+
+function pairToLogCode(lowerId, upperId) {
+  return logCodeLookup().pairToCode[`${lowerId}->${upperId}`] || null;
+}
+
+function pairToEpisodeCode(startId, endId) {
+  return episodeCodeLookup().pairToCode[`${startId}->${endId}`] || null;
+}
+
+function logCodeToPair(code) {
+  return logCodeLookup().codeToPair[String(code)] || null;
+}
+
+function episodeCodeToPair(code) {
+  return episodeCodeLookup().codeToPair[String(code)] || null;
+}
+
+function codebookEntryByPair(entries, lowerId, upperId) {
+  return buildCodeLookupTables(entries).pairToCode[`${lowerId}->${upperId}`] || null;
+}
+
+function codebookEntryByCode(entries, code) {
+  return entries[code] || null;
+}
+
 function pad(number, width = 2) {
   return String(number).padStart(width, "0");
 }
@@ -299,6 +393,10 @@ function mergeState(seed, saved) {
 }
 
 function normalizeDashboardState(dashboardState) {
+  const exportedBagua = loadBaguaCodebook();
+  if (exportedBagua.length === 8) dashboardState.codebooks.baguaOrder = exportedBagua;
+  const exportedPositionModes = loadPositionModeCodebook();
+  if (Object.keys(exportedPositionModes).length === 8) dashboardState.codebooks.sixiangModes = exportedPositionModes;
   const migrateRows = (rows = []) => rows.map((row) => {
     if (row.lower === "LI" && row.upper === "XUN") return { ...row, lower: "KAN" };
     if (row.start === "LI" && row.end === "QIAN") return { ...row, start: "KAN" };
@@ -309,6 +407,18 @@ function normalizeDashboardState(dashboardState) {
   if (typeof dashboardState.retrievalState.currentStep !== "number") dashboardState.retrievalState.currentStep = 0;
   if (!dashboardState.retrievalState.status) dashboardState.retrievalState.status = dashboardState.retrievalState.currentResult ? "completed" : "idle";
   if (!dashboardState.retrievalState.visualState) dashboardState.retrievalState.visualState = emptyRetrievalVisualState();
+  dashboardState.retrievalState.playback = {
+    intervalMs: 1000,
+    loop: false,
+    running: false,
+    ...(dashboardState.retrievalState.playback || {})
+  };
+  dashboardState.learningState.autoGate = {
+    mode: "assisted_auto",
+    motifCounters: {},
+    lastDecision: null,
+    ...(dashboardState.learningState.autoGate || {})
+  };
   dashboardState.memoryState.impressions.forEach((impression) => {
     impression.patterns.forEach((pattern) => {
       pattern.episodes = migrateRows(pattern.episodes);
@@ -330,7 +440,8 @@ function resetDashboardState() {
 }
 
 function baguaById(id) {
-  return state.codebooks.baguaOrder.find((item) => item.id === id) || state.codebooks.baguaOrder[0];
+  const order = activeBaguaOrder();
+  return order.find((item) => item.id === id) || order[0];
 }
 
 function baguaLabel(id) {
@@ -349,24 +460,28 @@ function codeIndex(lowerId, upperId) {
 }
 
 function resolveLogCode(lowerId, upperId) {
-  const index = codeIndex(lowerId, upperId);
+  const entry = pairToLogCode(lowerId, upperId);
+  const index = entry ? Number(entry.code) : codeIndex(lowerId, upperId);
   return {
-    code: `LOG-${pad(index)}`,
-    semanticRef: `SEMHEX-${pad(index)}`,
+    code: entry?.id || `LOG-${pad(index)}`,
+    semanticRef: entry?.semantic_id || `SEMHEX-${pad(index)}`,
     lower: baguaById(lowerId),
     upper: baguaById(upperId),
-    sixBitCode: `${baguaById(lowerId).bits}${baguaById(upperId).bits}`
+    sixBitCode: entry?.six_bit_code || `${baguaById(lowerId).bits}${baguaById(upperId).bits}`,
+    source: entry?.source || "CB-05-missing"
   };
 }
 
 function resolveEpisodeCode(startId, endId) {
-  const index = codeIndex(startId, endId);
+  const entry = pairToEpisodeCode(startId, endId);
+  const index = entry ? Number(entry.code) : codeIndex(startId, endId);
   return {
-    code: `EP-${pad(index)}`,
-    semanticRef: `SEMHEX-${pad(index)}`,
+    code: entry?.id || `EP-${pad(index)}`,
+    semanticRef: entry?.semantic_id || `SEMHEX-${pad(index)}`,
     start: baguaById(startId),
     end: baguaById(endId),
-    sixBitCode: `${baguaById(startId).bits}${baguaById(endId).bits}`
+    sixBitCode: entry?.six_bit_code || `${baguaById(startId).bits}${baguaById(endId).bits}`,
+    source: entry?.source || "CB-06-missing"
   };
 }
 
@@ -400,7 +515,7 @@ function resolveSixiangMode(baguaId, position = "lower") {
 }
 
 function resolvePositionSixiangMode(baguaId, position = "lower") {
-  const mode = state.codebooks.sixiangModes[baguaId]?.[position] || { bits: "--" };
+  const mode = loadPositionModeCodebook()[baguaId]?.[position] || state.codebooks.sixiangModes[baguaId]?.[position] || { bits: "--" };
   return {
     ...mode,
     mode: MODE_DISPLAY_NAMES[mode.bits] || cleanDisplayText(mode.mode, "未指定"),
@@ -432,11 +547,14 @@ function resolveSemanticSummaryForEpisode(startBagua, endBagua) {
 }
 
 function pairFromCode(code) {
+  const found = String(code).startsWith("EP-") ? episodeCodeToPair(code) : logCodeToPair(code);
+  if (found) return { lower: found.lower, upper: found.upper };
   const numeric = Number(String(code).match(/\d+/)?.[0] || 1);
   const row = Math.max(1, Math.ceil(numeric / 8));
   const column = ((numeric - 1) % 8) + 1;
-  const lower = state.codebooks.baguaOrder.find((item) => item.index === row) || state.codebooks.baguaOrder[0];
-  const upper = state.codebooks.baguaOrder.find((item) => item.index === column) || state.codebooks.baguaOrder[0];
+  const order = activeBaguaOrder();
+  const lower = order.find((item) => item.index === row) || order[0];
+  const upper = order.find((item) => item.index === column) || order[0];
   return { lower: lower.id, upper: upper.id };
 }
 
@@ -487,27 +605,66 @@ function resolveEpisodeSemantic(startBagua, endBagua) {
   return resolveSemanticByBaguaPair(startBagua, endBagua, "EP") || { display_summary: SEMANTIC_MISSING_FALLBACK };
 }
 
-function resolveCyclePath(baguaId, positionMode) {
-  const mode = cleanDisplayText(positionMode?.mode, "");
-  if (baguaId === "KAN" && (mode === "防守" || positionMode?.bits === "10")) {
+function findCB04Routes({ bagua, internalMode }) {
+  const bits = internalMode?.bits || internalMode;
+  return loadRouteCodebook().filter((route) => route.bagua === bagua && route.internal_mode_bits === bits);
+}
+
+function resolveFiveElementCycleRoute(bagua, position, mode) {
+  const candidates = findCB04Routes({ bagua, internalMode: mode });
+  const stable = candidates.find((candidate) =>
+    candidate.stability === "stable"
+    || candidate.status === "stable"
+    || candidate.route_status === "stable"
+    || candidate.is_stable === true
+  );
+  if (stable) {
     return {
-      title: "坎 + 防守",
+      title: `${semanticBaguaLabel(bagua)} + ${mode.mode}`,
+      position,
+      route: stable.route_path,
+      stability: "穩定",
       source: "CB-04",
-      path: ["缺水", "缺木", "過土", "缺水", "過火", "缺金", "缺水"],
-      note: "這是 basin 內部循環證據，只作為語意說明，不作為 Log 邊界判斷。"
+      routeId: stable.route_id
+    };
+  }
+  const unstable = candidates.find((candidate) =>
+    candidate.stability === "unstable"
+    || candidate.status === "unstable"
+    || candidate.route_status === "unstable"
+    || candidate.is_stable === false
+  );
+  if (unstable) {
+    return {
+      title: `${semanticBaguaLabel(bagua)} + ${mode.mode}`,
+      position,
+      route: unstable.route_path,
+      stability: "不穩定候選",
+      source: "CB-04",
+      routeId: unstable.route_id
     };
   }
   return {
-    title: `${semanticBaguaLabel(baguaId)} + ${mode || "未指定模式"}`,
+    title: `${semanticBaguaLabel(bagua)} + ${mode.mode}`,
+    position,
+    route: null,
+    stability: "缺漏",
     source: "CB-04",
-    path: [],
-    note: "此組合尚未內建循環路徑，請參照 CB-04。"
+    routeId: null
   };
 }
 
+function resolveCyclePath(baguaId, positionMode, position = "lower") {
+  return resolveFiveElementCycleRoute(baguaId, position, positionMode);
+}
+
 function cyclePathMarkup(route) {
-  const path = route.path?.length ? route.path.join(" -> ") : "尚未內建路徑";
-  return `${esc(cleanDisplayText(route.title))}<br>${esc(path)}<br><span class="subtle-text">${esc(cleanDisplayText(route.note))}</span>`;
+  if (!route.route?.length) {
+    return `${esc(cleanDisplayText(route.title))}<br><span class="subtle-text">五行循環路徑缺漏，請參照 CB-04。</span>`;
+  }
+  const label = route.position === "upper" ? "上卦路徑" : "下卦路徑";
+  const path = route.route.map((item) => cleanDisplayText(item, "未命名狀態")).join(" -> ");
+  return `${esc(label)}：${esc(cleanDisplayText(route.title))}<br>${esc(route.stability)} / ${esc(route.source)} / ${esc(route.routeId || "route")}<br>${esc(path)}`;
 }
 
 function buildLogSemanticCard(log) {
@@ -532,8 +689,8 @@ function buildLogSemanticCard(log) {
     upperField,
     lowerMode: resolvePositionSixiangMode(lower, "lower"),
     upperMode: resolvePositionSixiangMode(upper, "upper"),
-    lowerCyclePath: resolveCyclePath(lower, resolvePositionSixiangMode(lower, "lower")),
-    upperCyclePath: resolveCyclePath(upper, resolvePositionSixiangMode(upper, "upper")),
+    lowerCyclePath: resolveCyclePath(lower, resolvePositionSixiangMode(lower, "lower"), "lower"),
+    upperCyclePath: resolveCyclePath(upper, resolvePositionSixiangMode(upper, "upper"), "upper"),
     codebook: "LogCode = CB-05；Semantic = CB-07；External Bagua = CB-01；Sixiang Mode = CB-03"
   };
 }
@@ -751,6 +908,7 @@ function selectOptions(items, selected, labeler = (item) => item.label || item.i
 }
 
 function renderLogBuilder(container, rows, prefix) {
+  const baguaOrder = activeBaguaOrder();
   container.innerHTML = rows.map((row, index) => {
     const resolved = resolveLogCode(row.lower, row.upper);
     const summary = cleanDisplayText(resolveSemanticSummaryForLog(row.lower, row.upper));
@@ -760,10 +918,10 @@ function renderLogBuilder(container, rows, prefix) {
     return `
       <div class="log-row" data-log-index="${index}">
         <select data-log-field="${prefix}:lower:${index}">
-          ${state.codebooks.baguaOrder.map((item) => `<option value="${esc(item.id)}"${item.id === row.lower ? " selected" : ""}>${esc(cleanBaguaName(item.id))} / ${esc(item.bits)}</option>`).join("")}
+          ${baguaOrder.map((item) => `<option value="${esc(item.id)}"${item.id === row.lower ? " selected" : ""}>${esc(cleanBaguaName(item.id))} / ${esc(item.bits)}</option>`).join("")}
         </select>
         <select data-log-field="${prefix}:upper:${index}">
-          ${state.codebooks.baguaOrder.map((item) => `<option value="${esc(item.id)}"${item.id === row.upper ? " selected" : ""}>${esc(cleanBaguaName(item.id))} / ${esc(item.bits)}</option>`).join("")}
+          ${baguaOrder.map((item) => `<option value="${esc(item.id)}"${item.id === row.upper ? " selected" : ""}>${esc(cleanBaguaName(item.id))} / ${esc(item.bits)}</option>`).join("")}
         </select>
         <button class="log-code-chip" type="button" data-popup-kind="log" data-code="${esc(resolved.code)}" data-lower="${esc(row.lower)}" data-upper="${esc(row.upper)}">${esc(resolved.code)}</button>
         <span class="log-pair-label">${esc(pairDisplayLabel(row.lower, row.upper))}</span>
@@ -829,6 +987,7 @@ function renderProposalPage() {
   renderDecisionTable();
   renderCandidatePreview();
   renderProposalValidation();
+  renderAutoJudgePanel();
   renderProposalHistory();
 }
 
@@ -929,6 +1088,150 @@ function buildLearningCandidate() {
   };
 }
 
+function motifKeyForEpisode(episode) {
+  return episode.valid ? `${episode.code} | ${episode.logSequence.join(",")}` : "invalid";
+}
+
+function scoreProposalFromLogSequence(rows) {
+  const episode = deriveEpisode(rows);
+  const matches = episode.valid ? findRetrievalMatches(episode) : [];
+  const best = matches[0];
+  const patternScore = Number(best?.pattern.support_metrics?.confidence || 0);
+  const impressionScore = best ? Math.max(0.7, patternScore - 0.1) : 0;
+  const noveltyScore = best ? Math.max(0, 1 - patternScore) : 1;
+  return { episode, matches, best, patternScore, impressionScore, noveltyScore };
+}
+
+function decideAutoProposal(score) {
+  const mode = state.learningState.autoGate.mode || "assisted_auto";
+  if (!score.episode.valid) {
+    return { proposalType: "reject_invalid_log_sequence", autoBehavior: "auto_reject", risk: "high", approved: false, reason: "LogSequence is not continuous." };
+  }
+  if (state.proposalState.routingIntent === "correction_pattern_or_impression") {
+    return { proposalType: "needs_human_review", autoBehavior: "manual_review", risk: "high", approved: false, reason: "Corrections are high-risk in Assisted Auto." };
+  }
+  if (score.patternScore >= 0.85 && score.best) {
+    return {
+      proposalType: "update_existing_pattern_support",
+      autoBehavior: mode === "manual" ? "manual_review" : "auto_approve",
+      risk: "low",
+      approved: mode !== "manual",
+      reason: "Low-risk support_count +1 passed deterministic validation."
+    };
+  }
+  if (score.impressionScore >= 0.7 && score.patternScore < 0.85 && score.best) {
+    const approved = mode !== "manual" && score.impressionScore >= 0.8;
+    return {
+      proposalType: "create_pattern_under_existing_impression",
+      autoBehavior: approved ? "auto_approve" : "manual_review",
+      risk: approved ? "low" : "medium",
+      approved,
+      reason: approved ? "Existing Impression match is strong enough for assisted auto." : "Needs human review because confidence is below 0.80."
+    };
+  }
+  if (score.impressionScore < 0.6) {
+    const motifKey = motifKeyForEpisode(score.episode);
+    const current = state.learningState.autoGate.motifCounters[motifKey] || 0;
+    const next = current + 1;
+    state.learningState.autoGate.motifCounters[motifKey] = next;
+    const approved = mode !== "manual" && next >= 2;
+    return {
+      proposalType: approved ? "create_new_impression_with_first_pattern" : "create_new_impression_candidate",
+      autoBehavior: approved ? "auto_approve" : "candidate_only",
+      risk: "medium",
+      approved,
+      motifKey,
+      occurrence: next,
+      reason: approved ? "Same new motif appeared at least twice." : "First occurrence creates candidate only."
+    };
+  }
+  return { proposalType: "needs_human_review", autoBehavior: "manual_review", risk: "medium", approved: false, reason: "Scores fall into the review band." };
+}
+
+function applyAutoDecisionToProposal(score, decision) {
+  if (decision.proposalType === "reject_invalid_log_sequence" || decision.proposalType === "needs_human_review") return;
+  state.proposalState.routingIntent = decision.proposalType === "create_new_impression_candidate"
+    ? "create_new_impression_with_first_pattern"
+    : decision.proposalType;
+  if (decision.proposalType === "update_existing_pattern_support" && score.best) {
+    state.proposalState.patternId = score.best.pattern.id;
+    state.proposalState.impressionId = score.best.impression.id;
+  }
+  if (decision.proposalType === "create_pattern_under_existing_impression" && score.best) {
+    state.proposalState.patternId = "NEW_PATTERN";
+    state.proposalState.impressionId = score.best.impression.id;
+  }
+  if (decision.proposalType.includes("new_impression")) {
+    state.proposalState.patternId = "NEW_PATTERN";
+    state.proposalState.impressionId = "NEW_IMPRESSION";
+  }
+}
+
+function markCandidateAutoGate(candidate, decision, score) {
+  candidate.auto_gate = {
+    mode: state.learningState.autoGate.mode || "assisted_auto",
+    proposal_type: decision.proposalType,
+    pattern_score: Number(score.patternScore.toFixed(2)),
+    impression_score: Number(score.impressionScore.toFixed(2)),
+    novelty_score: Number(score.noveltyScore.toFixed(2)),
+    risk_level: decision.risk,
+    behavior: decision.autoBehavior,
+    motif_key: decision.motifKey || motifKeyForEpisode(score.episode),
+    motif_occurrence: decision.occurrence || null
+  };
+  if (decision.approved) {
+    candidate.candidate_state = "approved";
+    candidate.learning_gate = {
+      gate_state: "approved",
+      reviewed_by: "AUTO-GATE-v1",
+      reviewed_at: new Date().toISOString(),
+      decision: "approve",
+      decision_reason: "deterministic validation passed",
+      approver_type: "auto_gate",
+      approver_id: "AUTO-GATE-v1",
+      approval_reason: "deterministic validation passed"
+    };
+  } else if (decision.autoBehavior === "auto_reject") {
+    candidate.candidate_state = "rejected";
+    candidate.validation.validation_state = "invalid";
+    candidate.learning_gate = {
+      gate_state: "rejected",
+      reviewed_by: "AUTO-GATE-v1",
+      reviewed_at: new Date().toISOString(),
+      decision: "reject",
+      decision_reason: decision.reason,
+      approver_type: "auto_gate",
+      approver_id: "AUTO-GATE-v1"
+    };
+  }
+}
+
+function runAutoJudge() {
+  const score = scoreProposalFromLogSequence(state.proposalState.logRows);
+  const decision = decideAutoProposal(score);
+  applyAutoDecisionToProposal(score, decision);
+  const candidate = buildLearningCandidate();
+  if (decision.proposalType === "create_new_impression_candidate") {
+    candidate.candidate_kind = "create_new_impression_candidate";
+    candidate.candidate_state = "candidate_pending_evidence";
+    candidate.proposed_change.mutation_intent = "candidate_only";
+  }
+  markCandidateAutoGate(candidate, decision, score);
+  state.proposalState.currentLearningCandidate = candidate;
+  state.learningState.autoGate.lastDecision = {
+    ...candidate.auto_gate,
+    decision: decision.autoBehavior,
+    reason: decision.reason,
+    learning_candidate_id: candidate.learning_candidate_id
+  };
+  onProposalGenerated(candidate);
+  if (decision.approved) {
+    createMutationFromCandidate();
+    appendAuditFromMutation();
+    applyMemoryMutation();
+  }
+}
+
 function generateProposalPreview() {
   const candidate = buildLearningCandidate();
   state.proposalState.currentLearningCandidate = candidate;
@@ -974,8 +1277,14 @@ function renderProposalValidation() {
   const episode = deriveEpisode(state.proposalState.logRows);
   const logCodes = state.proposalState.logRows.map((row) => resolveLogCode(row.lower, row.upper).code);
   const checks = [
+    ["CB-05 loaded", Object.keys(loadLogCodebook()).length === 64],
+    ["CB-06 loaded", Object.keys(loadEpisodeCodebook()).length === 64],
+    ["CB-04 loaded", loadRouteCodebook().length > 0],
+    ["CB-07 loaded", Object.keys(loadSemanticHexagramCodebook()).length === 64],
     ["LogSequence 連續", episode.valid],
     ["EpisodeCode 不取代 LogSequence", episode.valid && episode.logSequence.length === state.proposalState.logRows.length],
+    ["LOG-08 follows CB-05", resolveLogCode("QIAN", "DUI").code === "LOG-08"],
+    ["EP-08 follows CB-06", resolveEpisodeCode("QIAN", "DUI").code === "EP-08"],
     ["LOG-21 正確", resolveLogCode("KAN", "XUN").code === "LOG-21"],
     ["LOG-33 正確", resolveLogCode("XUN", "QIAN").code === "LOG-33"],
     ["EP-17 正確", resolveEpisodeCode("KAN", "QIAN").code === "EP-17"],
@@ -984,6 +1293,41 @@ function renderProposalValidation() {
     ["目前 LogCode 可解析", logCodes.every((code) => code.startsWith("LOG-"))]
   ];
   els.proposalValidationList.innerHTML = checks.map(([label, pass]) => checkMarkup(label, pass)).join("");
+}
+
+function renderAutoJudgePanel() {
+  if (!els.autoJudgePanel) return;
+  if (els.autoGateModeSelect) els.autoGateModeSelect.value = state.learningState.autoGate.mode || "assisted_auto";
+  const score = scoreProposalFromLogSequence(state.proposalState.logRows);
+  const last = state.learningState.autoGate.lastDecision;
+  const semanticReady = score.episode.valid && state.proposalState.logRows.every((row) => Boolean(resolveSemanticByBaguaPair(row.lower, row.upper)));
+  const externalReady = state.proposalState.logRows.every((row) => Boolean(resolveBaguaExternalField(row.lower).bits && resolveBaguaExternalField(row.upper).bits));
+  const sixiangReady = state.proposalState.logRows.every((row) =>
+    resolvePositionSixiangMode(row.lower, "lower").bits !== "--"
+    && resolvePositionSixiangMode(row.upper, "upper").bits !== "--"
+  );
+  const rows = {
+    LogSequence: score.episode.valid ? score.episode.logSequence.join(" + ") : "invalid",
+    EpisodeCode: score.episode.valid ? score.episode.code : "invalid",
+    "Continuity": score.episode.valid ? "valid" : "invalid",
+    "Semantic lookup": semanticReady ? "loaded" : "missing",
+    "External field lookup": externalReady ? "loaded" : "missing",
+    "Sixiang mode lookup": sixiangReady ? "loaded" : "missing",
+    "RetrievalResult": score.best ? `${score.best.impression.id} / ${score.best.pattern.id}` : "no match",
+    "Pattern score": score.patternScore.toFixed(2),
+    "Impression score": score.impressionScore.toFixed(2),
+    "Novelty score": score.noveltyScore.toFixed(2),
+    "Proposal type": last?.proposal_type || "not run",
+    "Risk level": last?.risk_level || "not run",
+    "Auto Gate": last?.decision || "not run",
+    Target: last?.motif_key || state.proposalState.patternId || "none",
+    LearningCandidate: last?.learning_candidate_id || "not created",
+    MutationRecord: state.learningState.activeMutationRecord?.mutation_record_id || "not created",
+    AuditRecord: state.learningState.activeAuditRecord?.audit_record_id || "not created"
+  };
+  els.autoJudgePanel.innerHTML = Object.entries(rows)
+    .map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`)
+    .join("");
 }
 
 function renderProposalHistory() {
@@ -1037,6 +1381,9 @@ function createMutationFromCandidate() {
     },
     validation: {
       approved_by_learning_gate: true,
+      approver_type: candidate.learning_gate.approver_type || "human",
+      approver_id: candidate.learning_gate.approver_id || candidate.learning_gate.reviewed_by || "local-user",
+      approval_reason: candidate.learning_gate.decision_reason || "Learning Gate approved",
       target_schema_valid: true,
       constitution_compatible: true,
       codebook_refs_valid: true,
@@ -1063,13 +1410,13 @@ function appendAuditFromMutation() {
     audit_record_id: nextId("AUD", "audit"),
     audit_kind: "mutation_audit",
     audited_object: { object_type: "mutation_record", object_ref: mutation.mutation_record_id },
-    action: { action_type: "apply", action_state: "proposed", actor: "local-user", timestamp: new Date().toISOString() },
+    action: { action_type: "apply", action_state: "proposed", actor: candidate.learning_gate.approver_id || candidate.learning_gate.reviewed_by || "local-user", timestamp: new Date().toISOString() },
     references: {
       learning_candidate_ref: candidate.learning_candidate_id,
       mutation_record_ref: mutation.mutation_record_id,
       target_object_ref: mutation.target.target_object_ref
     },
-    reason: { reason_code: "manual_review_approved", reason_text: "Learning Gate approved in local dashboard." },
+    reason: { reason_code: candidate.learning_gate.approver_type === "auto_gate" ? "auto_gate_approved" : "manual_review_approved", reason_text: candidate.learning_gate.decision_reason || "Learning Gate approved in local dashboard." },
     audit_integrity: { immutable: true, append_only: true, supersedes_audit_ref: null }
   };
   state.learningState.activeAuditRecord = audit;
@@ -1351,6 +1698,11 @@ function renderRetrievalPage() {
   els.runRetrievalButton.disabled = !validEpisode || state.retrievalState.status === "running";
   els.retrievalStepButton.disabled = !validEpisode || state.retrievalState.status !== "running";
   els.retrievalResetButton.disabled = state.retrievalState.status === "idle" && state.retrievalState.currentStep === 0;
+  if (els.retrievalIntervalInput) els.retrievalIntervalInput.value = state.retrievalState.playback.intervalMs;
+  if (els.retrievalLoopToggle) els.retrievalLoopToggle.checked = Boolean(state.retrievalState.playback.loop);
+  if (els.retrievalAutoplayButton) els.retrievalAutoplayButton.disabled = !validEpisode || state.retrievalState.playback.running;
+  if (els.retrievalPauseButton) els.retrievalPauseButton.disabled = !state.retrievalState.playback.running;
+  if (els.retrievalStopButton) els.retrievalStopButton.disabled = !state.retrievalState.playback.running && state.retrievalState.status === "idle";
 }
 
 function runRetrieval() {
@@ -1380,18 +1732,81 @@ function advanceRetrievalStep() {
 }
 
 function resetRetrievalStepper() {
+  clearRetrievalPlaybackTimer();
   clearRetrievalRuntimeState();
   saveState();
   renderAll();
 }
 
 function clearRetrievalRuntimeState() {
+  clearRetrievalPlaybackTimer();
   state.retrievalState.currentQuery = null;
   state.retrievalState.currentResult = null;
   state.retrievalState.currentTrace = null;
   state.retrievalState.currentStep = 0;
   state.retrievalState.status = "idle";
   resetRetrievalVisualState();
+}
+
+function clearRetrievalPlaybackTimer() {
+  if (retrievalPlaybackTimer) window.clearInterval(retrievalPlaybackTimer);
+  retrievalPlaybackTimer = null;
+  state.retrievalState.playback.running = false;
+}
+
+function startRetrievalAutoplay() {
+  const episode = deriveEpisode(state.retrievalState.logSequence);
+  if (!episode.valid) return;
+  if (state.retrievalState.status !== "running") {
+    state.retrievalState.currentQuery = episode.code;
+    state.retrievalState.currentResult = null;
+    state.retrievalState.currentTrace = null;
+    state.retrievalState.activeEpisodeCode = episode.code;
+    state.retrievalState.currentStep = 1;
+    state.retrievalState.status = "running";
+    resetRetrievalVisualState();
+  }
+  state.retrievalState.playback.running = true;
+  if (retrievalPlaybackTimer) window.clearInterval(retrievalPlaybackTimer);
+  retrievalPlaybackTimer = window.setInterval(retrievalAutoplayTick, state.retrievalState.playback.intervalMs);
+  saveState();
+  renderAll();
+}
+
+function retrievalAutoplayTick() {
+  if (!state.retrievalState.playback.running) return;
+  if (state.retrievalState.status === "completed") {
+    if (state.retrievalState.playback.loop) {
+      runRetrieval();
+      state.retrievalState.playback.running = true;
+      saveState();
+      renderAll();
+      return;
+    }
+    pauseRetrievalAutoplay();
+    return;
+  }
+  if (state.retrievalState.status !== "running") {
+    pauseRetrievalAutoplay();
+    return;
+  }
+  advanceRetrievalStep();
+  if (state.retrievalState.status === "completed" && !state.retrievalState.playback.loop) {
+    pauseRetrievalAutoplay();
+  }
+}
+
+function pauseRetrievalAutoplay() {
+  clearRetrievalPlaybackTimer();
+  saveState();
+  renderAll();
+}
+
+function stopRetrievalAutoplay() {
+  clearRetrievalPlaybackTimer();
+  state.retrievalState.playback.loop = false;
+  saveState();
+  renderAll();
 }
 
 function updateRetrievalStepState() {
@@ -1597,10 +2012,16 @@ function renderUnifiedValidation() {
   ].join(" ");
   const checks = [
     ["三個頁面存在", document.querySelectorAll("[data-page]").length === 3],
+    ["CB-05 loaded successfully", Object.keys(loadLogCodebook()).length === 64],
+    ["CB-06 loaded successfully", Object.keys(loadEpisodeCodebook()).length === 64],
+    ["CB-04 loaded successfully", loadRouteCodebook().length > 0],
+    ["CB-07 loaded successfully", Object.keys(loadSemanticHexagramCodebook()).length === 64],
     ["Page1 產生的 proposal 會出現在 Page2", candidateInPage2],
     ["Page2 tree update 會出現在 Page3", page3KnowsTree && Boolean(latestMutation)],
     ["Page3 retrieval result 會回到 Page1 dropdown", page1HasDynamicResult || state.proposalState.retrievalId.startsWith("RR-")],
     ["Page3 Episode input 使用 LogSequence builder", Boolean(els.retrievalLogRows.querySelector("[data-log-field]"))],
+    ["LOG-08 matches CB-05 official row", resolveLogCode("QIAN", "DUI").code === "LOG-08" && pairFromCode("LOG-08").upper === "DUI"],
+    ["EP-08 matches CB-06 official row", resolveEpisodeCode("QIAN", "DUI").code === "EP-08" && pairFromCode("EP-08").upper === "DUI"],
     ["LOG-21 / LOG-33 正確", resolveLogCode("KAN", "XUN").code === "LOG-21" && resolveLogCode("XUN", "QIAN").code === "LOG-33"],
     ["EP-17 正確", resolveEpisodeCode("KAN", "QIAN").code === "EP-17"],
     ["Semantic popup 無亂碼", !/[�]|嚗|蝻|摰|撠|銝/.test(semanticText)],
@@ -1747,6 +2168,12 @@ function bindEvents() {
   els.proposalRoutingSelect.addEventListener("change", () => { state.proposalState.routingIntent = els.proposalRoutingSelect.value; saveState(); renderAll(); });
   els.generateProposalButton.addEventListener("click", generateProposalPreview);
   els.sendToLearningButton.addEventListener("click", sendProposalToLearningGate);
+  els.runAutoJudgeButton.addEventListener("click", runAutoJudge);
+  els.autoGateModeSelect.addEventListener("change", () => {
+    state.learningState.autoGate.mode = els.autoGateModeSelect.value;
+    saveState();
+    renderAll();
+  });
   els.approveCandidateButton.addEventListener("click", approveActiveCandidate);
   els.createMutationButton.addEventListener("click", createMutationFromCandidate);
   els.appendAuditButton.addEventListener("click", appendAuditFromMutation);
@@ -1763,6 +2190,20 @@ function bindEvents() {
   els.runRetrievalButton.addEventListener("click", runRetrieval);
   els.retrievalStepButton.addEventListener("click", advanceRetrievalStep);
   els.retrievalResetButton.addEventListener("click", resetRetrievalStepper);
+  els.retrievalAutoplayButton.addEventListener("click", startRetrievalAutoplay);
+  els.retrievalPauseButton.addEventListener("click", pauseRetrievalAutoplay);
+  els.retrievalStopButton.addEventListener("click", stopRetrievalAutoplay);
+  els.retrievalIntervalInput.addEventListener("change", () => {
+    state.retrievalState.playback.intervalMs = Math.max(250, Number(els.retrievalIntervalInput.value) || 1000);
+    if (state.retrievalState.playback.running) startRetrievalAutoplay();
+    saveState();
+    renderAll();
+  });
+  els.retrievalLoopToggle.addEventListener("change", () => {
+    state.retrievalState.playback.loop = els.retrievalLoopToggle.checked;
+    saveState();
+    renderAll();
+  });
   els.runValidationButton.addEventListener("click", renderUnifiedValidation);
 
   document.addEventListener("change", (event) => {
@@ -1817,6 +2258,9 @@ function collectElements() {
     "decisionTable",
     "generateProposalButton",
     "sendToLearningButton",
+    "runAutoJudgeButton",
+    "autoGateModeSelect",
+    "autoJudgePanel",
     "candidatePreview",
     "proposalValidationList",
     "proposalHistory",
@@ -1847,6 +2291,11 @@ function collectElements() {
     "runRetrievalButton",
     "retrievalStepButton",
     "retrievalResetButton",
+    "retrievalAutoplayButton",
+    "retrievalPauseButton",
+    "retrievalStopButton",
+    "retrievalIntervalInput",
+    "retrievalLoopToggle",
     "retrievalResultPanel",
     "countSequence",
     "runValidationButton",

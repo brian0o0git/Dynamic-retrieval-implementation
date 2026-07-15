@@ -20,6 +20,18 @@ def test_unified_dashboard_files_exist():
         "styles.css",
         "app.js",
         "data/dashboard_seed_state.json",
+        "data/cb01_external_bagua.json",
+        "data/cb01_external_bagua.js",
+        "data/cb02_sixiang.json",
+        "data/cb02_sixiang.js",
+        "data/cb03_bagua_position_modes.json",
+        "data/cb03_bagua_position_modes.js",
+        "data/cb04_route_candidates.json",
+        "data/cb04_route_candidates.js",
+        "data/cb05_logcode64.json",
+        "data/cb05_logcode64.js",
+        "data/cb06_episodecode64.json",
+        "data/cb06_episodecode64.js",
         "data/cb07_semantic_hexagram64.json",
         "data/cb07_semantic_hexagram64.js",
         "README-unified-dashboard.md",
@@ -41,7 +53,10 @@ def test_dashboard_html_references_static_assets_and_three_pages():
         "retrievalLogRows",
         "retrievalStepButton",
         "retrievalResetButton",
+        "retrievalAutoplayButton",
         "retrievalProgressPanel",
+        "autoGateModeSelect",
+        "autoJudgePanel",
         "validationGrid",
         "semanticDialog",
     ):
@@ -78,6 +93,7 @@ def test_seed_state_contains_dashboard_state_sections():
 
 def test_seed_state_preserves_canonical_mappings_and_log_sequence():
     data = read_json("data/dashboard_seed_state.json")
+    assert [entry["id"] for entry in data["codebooks"]["baguaOrder"]] == ["QIAN", "LI", "KAN", "KUN", "XUN", "GEN", "ZHEN", "DUI"]
     mappings = data["codebooks"]["canonicalMappings"]
     assert mappings["KAN->XUN"] == "LOG-21"
     assert mappings["XUN->QIAN"] == "LOG-33"
@@ -96,6 +112,10 @@ def test_frontend_defines_required_state_handoff_and_lookup_helpers():
         "resolveEpisodeCode",
         "resolveBaguaExternalField",
         "resolvePositionSixiangMode",
+        "loadBaguaCodebook",
+        "buildCodeLookupTables",
+        "pairToLogCode",
+        "logCodeToPair",
         "resolveSemanticSummaryForLog",
         "resolveSemanticSummaryForEpisode",
         "loadSemanticHexagramCodebook",
@@ -199,8 +219,11 @@ def test_cb07_semantic_data_loaded_for_dashboard_and_rows_are_clean():
     assert data["entry_count"] == 64
     assert data["entries"]["SEMHEX-08"]["log_code"] == "LOG-08"
     assert data["entries"]["SEMHEX-08"]["lower_bagua"] == "QIAN"
-    assert data["entries"]["SEMHEX-08"]["upper_bagua"] == "LI"
+    assert data["entries"]["SEMHEX-08"]["upper_bagua"] == "DUI"
     assert "window.CB07_SEMANTIC_HEXAGRAM64?.entries" in script
+    assert "window.CB05_LOGCODE64?.entries" in script
+    assert "window.CB06_EPISODECODE64?.entries" in script
+    assert "window.CB04_ROUTE_CANDIDATES?.routes" in script
     log_builder_body = script.split("function renderLogBuilder", 1)[1].split("function renderContinuity", 1)[0]
     assert "pairDisplayLabel(row.lower, row.upper)" in log_builder_body
     assert "SEMHEX" not in log_builder_body

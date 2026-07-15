@@ -2,13 +2,13 @@
   "codebooks": {
     "baguaOrder": [
       { "id": "QIAN", "index": 1, "name": "乾", "promptLabel": "銋?", "bits": "111" },
-      { "id": "DUI", "index": 2, "name": "兌", "promptLabel": "??", "bits": "101" },
+      { "id": "LI", "index": 2, "name": "離", "promptLabel": "??", "bits": "101" },
       { "id": "KAN", "index": 3, "name": "坎", "promptLabel": "??", "bits": "010" },
       { "id": "KUN", "index": 4, "name": "坤", "promptLabel": "??", "bits": "000" },
       { "id": "XUN", "index": 5, "name": "巽", "promptLabel": "撌?", "bits": "110" },
       { "id": "GEN", "index": 6, "name": "艮", "promptLabel": "??", "bits": "100" },
       { "id": "ZHEN", "index": 7, "name": "震", "promptLabel": "??", "bits": "001" },
-      { "id": "LI", "index": 8, "name": "離", "promptLabel": "??", "bits": "011" }
+      { "id": "DUI", "index": 8, "name": "兌", "promptLabel": "??", "bits": "011" }
     ],
     "bits": {
       "QIAN": "111",
@@ -107,6 +107,11 @@
       "prunedEpisodes": [],
       "convergedImpression": null,
       "updatedPattern": null
+    },
+    "playback": {
+      "intervalMs": 1000,
+      "loop": false,
+      "running": false
     }
   },
   "learningState": {
@@ -114,6 +119,11 @@
     "activeMutationRecord": null,
     "activeAuditRecord": null,
     "currentStep": "waiting",
+    "autoGate": {
+      "mode": "assisted_auto",
+      "motifCounters": {},
+      "lastDecision": null
+    },
     "growthHistory": [],
     "growthSummary": {}
   },

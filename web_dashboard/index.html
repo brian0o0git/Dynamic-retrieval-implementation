@@ -85,7 +85,19 @@
             <div class="button-row">
               <button id="generateProposalButton" type="button">產生提案</button>
               <button id="sendToLearningButton" type="button">送到 Learning Gate</button>
+              <button id="runAutoJudgeButton" type="button">自動評估 Pattern / Impression</button>
             </div>
+          </section>
+
+          <section class="panel">
+            <h3>自動判斷結果</h3>
+            <label for="autoGateModeSelect">Auto Gate 模式</label>
+            <select id="autoGateModeSelect">
+              <option value="manual">Manual 手動審核</option>
+              <option value="assisted_auto">Assisted Auto 輔助自動</option>
+              <option value="full_auto">Full Auto 全自動</option>
+            </select>
+            <dl id="autoJudgePanel" class="kv-list"></dl>
           </section>
 
           <section class="panel wide-panel">
@@ -168,9 +180,22 @@
           <div class="button-row inline-actions">
             <button id="runRetrievalButton" type="button">開始</button>
             <button id="retrievalStepButton" type="button">下一步</button>
+            <button id="retrievalAutoplayButton" type="button">自動播放</button>
+            <button id="retrievalPauseButton" type="button">暫停</button>
+            <button id="retrievalStopButton" type="button">停止播放</button>
             <button id="retrievalResetButton" type="button">重置</button>
           </div>
         </div>
+
+        <section class="panel">
+          <h3>播放設定</h3>
+          <div class="form-grid">
+            <label for="retrievalIntervalInput">間隔 ms</label>
+            <input id="retrievalIntervalInput" type="number" min="250" step="250" value="1000" />
+            <label for="retrievalLoopToggle">循環播放</label>
+            <input id="retrievalLoopToggle" type="checkbox" />
+          </div>
+        </section>
 
         <div class="layout-grid retrieval-grid">
           <section class="panel wide-panel">
@@ -234,6 +259,12 @@
       <div id="semanticDialogBody"></div>
     </dialog>
 
+    <script src="data/cb01_external_bagua.js"></script>
+    <script src="data/cb02_sixiang.js"></script>
+    <script src="data/cb03_bagua_position_modes.js"></script>
+    <script src="data/cb04_route_candidates.js"></script>
+    <script src="data/cb05_logcode64.js"></script>
+    <script src="data/cb06_episodecode64.js"></script>
     <script src="data/cb07_semantic_hexagram64.js"></script>
     <script src="app.js"></script>
   </body>

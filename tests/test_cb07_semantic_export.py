@@ -31,7 +31,7 @@ def test_cb07_exported_json_preserves_row_major_examples():
     entries = payload["entries"]
     assert entries["SEMHEX-08"]["log_code"] == "LOG-08"
     assert entries["SEMHEX-08"]["lower_bagua"] == "QIAN"
-    assert entries["SEMHEX-08"]["upper_bagua"] == "LI"
+    assert entries["SEMHEX-08"]["upper_bagua"] == "DUI"
     assert entries["SEMHEX-21"]["lower_bagua"] == "KAN"
     assert entries["SEMHEX-21"]["upper_bagua"] == "XUN"
     assert entries["SEMHEX-33"]["lower_bagua"] == "XUN"
