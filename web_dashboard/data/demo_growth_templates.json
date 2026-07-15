@@ -1,0 +1,18 @@
+{
+  "episodeCodes": ["EP-17", "EP-32", "EP-45", "EP-11", "EP-52", "EP-09", "EP-18", "EP-07"],
+  "patternLabels": ["Pattern P", "Pattern Alpha", "Pattern Beta", "Pattern Gamma"],
+  "impressionLabels": ["Impression D", "Impression E", "Impression F", "Impression G", "Impression H"],
+  "newPatternTemplate": {
+    "state": "candidate",
+    "source_episode_refs": [],
+    "pattern_signature": [],
+    "support_metrics": { "support_count": 1, "occurrence_count": 1 },
+    "episodes": []
+  },
+  "newImpressionTemplate": {
+    "state": "candidate",
+    "source_pattern_refs": [],
+    "consolidation_metrics": { "support_pattern_count": 1, "occurrence_count": 1 },
+    "patterns": []
+  }
+}

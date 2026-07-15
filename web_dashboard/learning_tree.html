@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>0714-MEMORY | Learning Tree Growth Simulator</title>
+    <link rel="stylesheet" href="learning_tree.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Sprint 6 Extension / Repeatable Learning Growth</p>
+        <h1>Pattern / Impression 重複學習成長模擬器</h1>
+      </div>
+      <div class="header-actions">
+        <a href="index.html">回到檢索儀表板</a>
+        <span id="dataStatus">載入展示資料中</span>
+      </div>
+    </header>
+
+    <main class="page-grid">
+      <section class="tree-panel" aria-labelledby="treeTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Memory Block -> Impression Tree Growth</p>
+            <h2 id="treeTitle">會長大的正式記憶樹</h2>
+          </div>
+          <div class="node-legend">
+            <span><i class="dot candidate"></i>候選</span>
+            <span><i class="dot approved"></i>已批准</span>
+            <span><i class="dot updated"></i>剛更新</span>
+            <span><i class="dot blocked"></i>阻擋</span>
+            <span><i class="dot audit"></i>Audit locked</span>
+          </div>
+        </div>
+        <div id="learningTree" class="learning-tree" aria-live="polite"></div>
+      </section>
+
+      <section class="pipeline-panel" aria-labelledby="pipelineTitle">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Formal Learning Pipeline</p>
+            <h2 id="pipelineTitle">LearningCandidate -> Gate -> Mutation -> Audit</h2>
+          </div>
+        </div>
+        <div id="pipelineSteps" class="pipeline-steps"></div>
+      </section>
+
+      <section class="control-panel panel" aria-labelledby="controlTitle">
+        <h2 id="controlTitle">情境與重複控制</h2>
+        <div class="control-stack">
+          <label for="categorySelect">情境分類</label>
+          <select id="categorySelect"></select>
+          <label for="scenarioSelect">學習情境</label>
+          <select id="scenarioSelect"></select>
+          <label class="inline-check">
+            <input id="autoIdToggle" type="checkbox" checked />
+            自動產生下一組 Candidate / Mutation / Audit ID
+          </label>
+        </div>
+
+        <div class="button-grid">
+          <button id="proposalButton" type="button">產生提案</button>
+          <button id="approveButton" type="button">批准 Candidate</button>
+          <button id="rejectButton" type="button">拒絕 Candidate</button>
+          <button id="mutationButton" type="button">套用 Mutation</button>
+          <button id="auditButton" type="button">Append Audit</button>
+          <button id="updateTreeButton" type="button">更新樹</button>
+          <button id="fullFlowButton" type="button">Run Full Flow</button>
+          <button id="repeatButton" type="button">重複同情境</button>
+          <button id="addPatternButton" type="button">新增另一個 Pattern</button>
+          <button id="addImpressionButton" type="button">新增另一個 Impression</button>
+          <button id="resetScenarioButton" type="button">重設目前情境</button>
+          <button id="resetSessionButton" type="button">重設 Session</button>
+          <button id="replayHistoryButton" type="button">Replay Growth History</button>
+          <button id="diffButton" type="button">顯示 Diff</button>
+          <button id="runAllValidationButton" type="button">Run All Validation</button>
+        </div>
+
+        <div id="scenarioSummary" class="scenario-summary"></div>
+        <div id="blockedReason" class="blocked-reason" aria-live="polite"></div>
+      </section>
+
+      <section class="summary-panel panel" aria-labelledby="summaryTitle">
+        <h2 id="summaryTitle">Growth Summary</h2>
+        <dl id="growthSummary" class="summary-grid"></dl>
+      </section>
+
+      <section class="gate-panel panel" aria-labelledby="gateTitle">
+        <h2 id="gateTitle">Learning Gate 檢查</h2>
+        <div id="gateChecks" class="check-grid"></div>
+      </section>
+
+      <section class="diff-panel panel" aria-labelledby="diffTitle">
+        <h2 id="diffTitle">Before / After Diff</h2>
+        <div id="diffCards" class="diff-grid"></div>
+      </section>
+
+      <section class="audit-panel panel" aria-labelledby="auditTitle">
+        <h2 id="auditTitle">Audit Trail Append-Only</h2>
+        <ol id="auditTrail" class="audit-trail"></ol>
+      </section>
+
+      <section class="history-panel panel" aria-labelledby="historyTitle">
+        <h2 id="historyTitle">Growth History</h2>
+        <ol id="growthHistory" class="growth-history"></ol>
+      </section>
+
+      <section class="validation-panel panel" aria-labelledby="validationTitle">
+        <h2 id="validationTitle">Learning Growth Validation</h2>
+        <div id="learningValidation" class="validation-list"></div>
+      </section>
+    </main>
+
+    <script src="learning_tree.js"></script>
+  </body>
+</html>

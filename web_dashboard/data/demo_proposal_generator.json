@@ -1,0 +1,97 @@
+{
+  "baguaOrder": [
+    { "id": "QIAN", "index": 1, "label": "乾 / 銋?", "promptLabel": "銋?", "bits": "111" },
+    { "id": "DUI", "index": 2, "label": "兌", "promptLabel": "??", "bits": "101" },
+    { "id": "LI", "index": 3, "label": "離 / canonical start", "promptLabel": "??", "bits": "010" },
+    { "id": "ZHEN", "index": 4, "label": "震", "promptLabel": "??", "bits": "000" },
+    { "id": "XUN", "index": 5, "label": "巽 / 撌?", "promptLabel": "撌?", "bits": "110" },
+    { "id": "KAN", "index": 6, "label": "坎", "promptLabel": "??", "bits": "100" },
+    { "id": "GEN", "index": 7, "label": "艮", "promptLabel": "??", "bits": "001" },
+    { "id": "KUN", "index": 8, "label": "坤", "promptLabel": "??", "bits": "011" }
+  ],
+  "sixiangModes": {
+    "QIAN": { "lower": { "mode": "瘛瑚?", "bits": "00", "plain": "陰陰" }, "upper": { "mode": "撠振", "bits": "11", "plain": "陽陽" } },
+    "DUI": { "lower": { "mode": "瘛瑚?", "bits": "00", "plain": "陰陰" }, "upper": { "mode": "?菟?", "bits": "01", "plain": "陰陽" } },
+    "LI": { "lower": { "mode": "?脣?", "bits": "10", "plain": "陽陰" }, "upper": { "mode": "撠振", "bits": "11", "plain": "陽陽" } },
+    "ZHEN": { "lower": { "mode": "瘛瑚?", "bits": "00", "plain": "陰陰" }, "upper": { "mode": "撠振", "bits": "11", "plain": "陽陽" } },
+    "XUN": { "lower": { "mode": "瘛瑚?", "bits": "00", "plain": "陰陰" }, "upper": { "mode": "撠振", "bits": "11", "plain": "陽陽" } },
+    "KAN": { "lower": { "mode": "?菟?", "bits": "01", "plain": "陰陽" }, "upper": { "mode": "撠振", "bits": "11", "plain": "陽陽" } },
+    "GEN": { "lower": { "mode": "瘛瑚?", "bits": "00", "plain": "陰陰" }, "upper": { "mode": "撠振", "bits": "11", "plain": "陽陽" } },
+    "KUN": { "lower": { "mode": "瘛瑚?", "bits": "00", "plain": "陰陰" }, "upper": { "mode": "?脣?", "bits": "10", "plain": "陽陰" } }
+  },
+  "semanticEntries": {
+    "LOG-21": {
+      "code": "LOG-21",
+      "semanticRef": "SEMHEX-21",
+      "title": "離 / canonical start -> 巽 / 撌?",
+      "summary": "demo semantic text for the canonical first Log. It separates external transition from basin route evidence.",
+      "externalTransition": "external_transition: LI -> XUN; changed_axes = fire/wood axis demo.",
+      "basinRouteEvidence": "basin_route_evidence: LI + ?脣? uses CB-04 route evidence as auxiliary explanation, not as the external transition."
+    },
+    "LOG-33": {
+      "code": "LOG-33",
+      "semanticRef": "SEMHEX-33",
+      "title": "巽 / 撌? -> 乾 / 銋?",
+      "summary": "demo semantic text for the canonical second Log. This pair is LOG-33, not LOG-37.",
+      "externalTransition": "external_transition: XUN -> QIAN; changed_axes = completion axis demo.",
+      "basinRouteEvidence": "basin_route_evidence remains a separate CB-04 auxiliary trace."
+    },
+    "EP-17": {
+      "code": "EP-17",
+      "semanticRef": "SEMHEX-17",
+      "title": "離 / canonical start -> 乾 / 銋?",
+      "summary": "EpisodeCode is derived from first lower Bagua and last upper Bagua. It summarizes the LogSequence but never replaces it.",
+      "derivation": "LOG-21 + LOG-33; first lower = LI, last upper = QIAN."
+    }
+  },
+  "canonicalLogs": [
+    { "logCode": "LOG-21", "lowerBagua": "LI", "upperBagua": "XUN", "semanticRef": "SEMHEX-21", "semanticSummary": "canonical first Log" },
+    { "logCode": "LOG-33", "lowerBagua": "XUN", "upperBagua": "QIAN", "semanticRef": "SEMHEX-33", "semanticSummary": "canonical second Log" }
+  ],
+  "canonicalEpisode": {
+    "episodeCode": "EP-17",
+    "startBagua": "LI",
+    "endBagua": "QIAN",
+    "semanticRef": "SEMHEX-17",
+    "logSequence": ["LOG-21", "LOG-33"]
+  },
+  "scenarioModes": [
+    { "id": "update_pattern", "label": "更新既有 Pattern", "retrieval": "RR-000001", "impression": "IMP-000001", "pattern": "PAT-000001" },
+    { "id": "create_pattern", "label": "在既有 Impression 下新增 Pattern", "retrieval": "RR-000002", "impression": "IMP-000001", "pattern": "NEW_PATTERN_UNDER_SELECTED_IMPRESSION" },
+    { "id": "create_impression", "label": "新增 Impression 分支", "retrieval": "RR-000003", "impression": "NEW_IMPRESSION", "pattern": "NEW_PATTERN_UNDER_SELECTED_IMPRESSION" },
+    { "id": "correct_pattern", "label": "修正既有 Pattern", "retrieval": "RR-000001", "impression": "IMP-000001", "pattern": "PAT-000001" },
+    { "id": "correct_impression", "label": "修正既有 Impression", "retrieval": "RR-000001", "impression": "IMP-000001", "pattern": "NONE" },
+    { "id": "direct_mutation", "label": "阻擋：直接 mutation 嘗試", "retrieval": "RR-BLOCK-001", "impression": "IMP-000001", "pattern": "PAT-000001" }
+  ],
+  "retrievalResults": [
+    { "id": "RR-000001", "trace": "RT-000001", "topImpression": "IMP-000001", "topPattern": "PAT-000001", "description": "命中既有 Impression 與 Pattern" },
+    { "id": "RR-000002", "trace": "RT-000002", "topImpression": "IMP-000001", "topPattern": null, "description": "命中既有 Impression，但沒有合適 Pattern" },
+    { "id": "RR-000003", "trace": "RT-000003", "topImpression": null, "topPattern": null, "description": "沒有命中 Impression，建議新分支" },
+    { "id": "RR-BLOCK-001", "trace": "RT-BLOCK-001", "topImpression": "IMP-000001", "topPattern": "PAT-000001", "description": "阻擋案例：Retrieval 不能直接寫 Memory" }
+  ],
+  "impressions": [
+    { "id": "IMP-000001", "label": "Impression A", "state": "consolidated" },
+    { "id": "IMP-000002", "label": "Impression B", "state": "consolidated" },
+    { "id": "IMP-000003", "label": "Impression C", "state": "consolidated" },
+    { "id": "NEW_IMPRESSION", "label": "新增 Impression 分支", "state": "candidate" }
+  ],
+  "patterns": [
+    { "id": "PAT-000001", "label": "Pattern P1 / 既有 Pattern", "parentImpression": "IMP-000001" },
+    { "id": "PAT-000002", "label": "Pattern P2 / 既有 Pattern", "parentImpression": "IMP-000001" },
+    { "id": "PAT-000020", "label": "Pattern P3 / Impression B", "parentImpression": "IMP-000002" },
+    { "id": "NEW_PATTERN_UNDER_SELECTED_IMPRESSION", "label": "新增 Pattern 候選", "parentImpression": "*" },
+    { "id": "NONE", "label": "沒有可用 Pattern", "parentImpression": "*" }
+  ],
+  "validationChecks": [
+    "LogSequence continuous",
+    "EpisodeCode derived",
+    "RetrievalResult selected",
+    "target routing valid",
+    "mutation_action allowed",
+    "mutation_target_field explicit",
+    "evidence exists",
+    "source refs preserved",
+    "external_transition / basin_route_evidence not mixed",
+    "ready_for_learning_gate"
+  ]
+}

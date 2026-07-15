@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>0714-MEMORY | Proposal Generator</title>
+    <link rel="stylesheet" href="proposal_generator.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Sprint 6 Extension / Proposal Generator</p>
+        <h1>LearningCandidate 提案產生器</h1>
+      </div>
+      <nav class="header-actions" aria-label="頁面導覽">
+        <a href="index.html">檢索儀表板</a>
+        <a href="learning_tree.html">Learning Tree</a>
+        <span id="dataStatus">載入展示資料中</span>
+      </nav>
+    </header>
+
+    <main class="proposal-shell">
+      <section class="flow-panel" aria-labelledby="flowTitle">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Visible Proposal Flow</p>
+            <h2 id="flowTitle">從情境到 Learning Gate</h2>
+          </div>
+        </div>
+        <ol id="flowStrip" class="flow-strip"></ol>
+      </section>
+
+      <section class="panel scenario-panel" aria-labelledby="scenarioTitle">
+        <h2 id="scenarioTitle">情境模式</h2>
+        <label for="scenarioSelect">選擇提案情境</label>
+        <select id="scenarioSelect"></select>
+        <p id="scenarioNote" class="note-box"></p>
+      </section>
+
+      <section class="panel log-panel" aria-labelledby="logTitle">
+        <div class="panel-title-row">
+          <h2 id="logTitle">LogSequence 建構器</h2>
+          <button id="addLogButton" type="button">新增 Log</button>
+        </div>
+        <div id="logRows" class="log-rows" aria-live="polite"></div>
+        <div id="continuityStatus" class="status-box"></div>
+      </section>
+
+      <section class="panel episode-panel" aria-labelledby="episodeTitle">
+        <h2 id="episodeTitle">自動推導 EpisodeCode</h2>
+        <button id="episodeBadge" class="episode-badge" type="button">等待 LogSequence</button>
+        <dl id="episodeDerivation" class="compact-list"></dl>
+      </section>
+
+      <section class="panel routing-panel" aria-labelledby="routingTitle">
+        <h2 id="routingTitle">Retrieval / 目標路由</h2>
+        <div class="routing-grid">
+          <label for="retrievalSelect">RetrievalResult</label>
+          <select id="retrievalSelect"></select>
+          <label for="impressionSelect">目標 Impression</label>
+          <select id="impressionSelect"></select>
+          <label for="patternSelect">目標 Pattern</label>
+          <select id="patternSelect"></select>
+          <label for="routingSelect">路由選擇</label>
+          <select id="routingSelect">
+            <option value="existing_pattern">加入既有 Pattern</option>
+            <option value="new_pattern">在既有 Impression 下新增 Pattern</option>
+            <option value="new_impression">新增 Impression 分支</option>
+            <option value="correction">修正既有節點</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel decision-panel" aria-labelledby="decisionTitle">
+        <h2 id="decisionTitle">提案類型判定</h2>
+        <div id="decisionCard" class="decision-card"></div>
+        <div class="button-row">
+          <button id="generatePreviewButton" type="button">產生 LearningCandidate 預覽</button>
+          <button id="clearPreviewButton" type="button">清除目前預覽</button>
+        </div>
+      </section>
+
+      <section class="panel preview-panel" aria-labelledby="previewTitle">
+        <div class="panel-title-row">
+          <h2 id="previewTitle">LearningCandidate 預覽</h2>
+          <button id="sendGateButton" type="button">送入 Learning Gate</button>
+        </div>
+        <pre id="candidatePreview" class="candidate-preview">尚未產生提案。</pre>
+      </section>
+
+      <section class="panel validation-panel" aria-labelledby="validationTitle">
+        <h2 id="validationTitle">提案驗證清單</h2>
+        <div id="validationList" class="validation-list"></div>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="historyTitle">
+        <div class="panel-title-row">
+          <h2 id="historyTitle">Proposal History</h2>
+          <button id="clearCurrentButton" type="button">只清目前提案</button>
+        </div>
+        <ol id="proposalHistory" class="proposal-history"></ol>
+      </section>
+    </main>
+
+    <dialog id="semanticDialog" class="semantic-dialog">
+      <form method="dialog">
+        <button class="dialog-close" type="submit">關閉</button>
+      </form>
+      <div id="semanticDialogBody"></div>
+    </dialog>
+
+    <script src="proposal_generator.js"></script>
+  </body>
+</html>

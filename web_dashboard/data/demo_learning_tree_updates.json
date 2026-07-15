@@ -1,0 +1,167 @@
+{
+  "memoryBlock": {
+    "id": "MB-0714",
+    "title": "Memory Block",
+    "subtitle": "Repeatable Learning Growth Simulator"
+  },
+  "canonicalChain": {
+    "logs": [
+      { "id": "LOGI-000001", "code": "LOG-21", "transition": "Kan -> Xun" },
+      { "id": "LOGI-000002", "code": "LOG-33", "transition": "Xun -> Qian" }
+    ],
+    "episode": { "id": "EPI-000001", "code": "EP-17", "transition": "Kan -> Qian" },
+    "pattern": "PAT-000001",
+    "impression": "IMP-000001",
+    "retrieval": { "query": "RQ-000001", "result": "RR-000001", "trace": "RT-000001" },
+    "learning": { "candidate": "LC-000001", "mutation": "MUT-000001", "audit": "AUD-000001" }
+  },
+  "pipeline": [
+    { "id": "evidence", "title": "RetrievalResult / New Episode", "summary": "Evidence can propose learning only; it cannot mutate Memory directly." },
+    { "id": "candidate", "title": "LearningCandidate", "summary": "A proposal with source evidence, target object, and explicit target field." },
+    { "id": "gate", "title": "Learning Gate Review", "summary": "The gate checks source refs, evidence boundaries, schema, and constitution." },
+    { "id": "mutation", "title": "MutationRecord", "summary": "A formal mutation record requires an approved LearningCandidate." },
+    { "id": "audit", "title": "AuditRecord", "summary": "Audit is append-only and references both candidate and mutation." },
+    { "id": "tree", "title": "Tree Updated", "summary": "The tree changes only after MutationRecord and AuditRecord exist." }
+  ],
+  "initialTree": {
+    "impressions": [
+      {
+        "id": "IMP-000001",
+        "label": "Impression A",
+        "title": "canonical adaptive growth",
+        "family": "family-a",
+        "state": "consolidated",
+        "source_pattern_refs": ["PAT-000001", "PAT-000010"],
+        "consolidation_metrics": { "support_pattern_count": 2, "occurrence_count": 4 },
+        "patterns": [
+          {
+            "id": "PAT-000001",
+            "label": "Pattern P1",
+            "state": "approved",
+            "source_episode_refs": ["EPI-000001"],
+            "pattern_signature": ["EP-17", "LOG-21", "LOG-33"],
+            "support_metrics": { "support_count": 1, "occurrence_count": 1 },
+            "episodes": [
+              { "id": "EPI-000001", "code": "EP-17", "label": "canonical episode", "logSequence": ["LOG-21", "LOG-33"], "state": "normal" }
+            ]
+          },
+          {
+            "id": "PAT-000010",
+            "label": "Pattern P2",
+            "state": "approved",
+            "source_episode_refs": ["EPI-000010"],
+            "pattern_signature": ["EP-08"],
+            "support_metrics": { "support_count": 1, "occurrence_count": 1 },
+            "episodes": [
+              { "id": "EPI-000010", "code": "EP-08", "label": "secondary support", "logSequence": ["LOG-08"], "state": "normal" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "IMP-000002",
+        "label": "Impression B",
+        "title": "contrast regulation",
+        "family": "family-b",
+        "state": "consolidated",
+        "source_pattern_refs": ["PAT-000020"],
+        "consolidation_metrics": { "support_pattern_count": 1, "occurrence_count": 2 },
+        "patterns": [
+          {
+            "id": "PAT-000020",
+            "label": "Pattern P3",
+            "state": "approved",
+            "source_episode_refs": ["EPI-000020", "EPI-000021"],
+            "pattern_signature": ["EP-45", "EP-11"],
+            "support_metrics": { "support_count": 1, "occurrence_count": 2 },
+            "episodes": [
+              { "id": "EPI-000020", "code": "EP-45", "label": "alternate cycle", "logSequence": ["LOG-45"], "state": "normal" },
+              { "id": "EPI-000021", "code": "EP-11", "label": "shared signal", "logSequence": ["LOG-11"], "state": "normal" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "IMP-000003",
+        "label": "Impression C",
+        "title": "near-neighbor cluster",
+        "family": "family-c",
+        "state": "consolidated",
+        "source_pattern_refs": ["PAT-000030"],
+        "consolidation_metrics": { "support_pattern_count": 1, "occurrence_count": 2 },
+        "patterns": [
+          {
+            "id": "PAT-000030",
+            "label": "Pattern P4",
+            "state": "approved",
+            "source_episode_refs": ["EPI-000030", "EPI-000031"],
+            "pattern_signature": ["EP-32", "EP-18"],
+            "support_metrics": { "support_count": 1, "occurrence_count": 2 },
+            "episodes": [
+              { "id": "EPI-000030", "code": "EP-32", "label": "near repeat", "logSequence": ["LOG-32"], "state": "normal" },
+              { "id": "EPI-000031", "code": "EP-18", "label": "near miss", "logSequence": ["LOG-18"], "state": "normal" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scenarioCategories": [
+    { "id": "pattern-growth", "label": "既有 Pattern 成長" },
+    { "id": "new-pattern", "label": "新增 Pattern 分支" },
+    { "id": "new-impression", "label": "新增 Impression 分支" },
+    { "id": "revision", "label": "修正與替換" },
+    { "id": "blocked", "label": "治理阻擋案例" }
+  ],
+  "scenarios": [
+    { "id": "support-count", "category": "pattern-growth", "title": "01 更新 Pattern support_count", "actionType": "reinforce-support", "prefix": "ADD-PATTERN", "target": { "type": "pattern", "ref": "PAT-000001", "field": "support_metrics" }, "growthPolicy": "reinforcement", "blocked": false, "summary": "重複強化 PAT-000001，每次正式通過後 support_count + 1。" },
+    { "id": "occurrence-count", "category": "pattern-growth", "title": "02 更新 Pattern occurrence_count", "actionType": "reinforce-occurrence", "prefix": "OCC-PATTERN", "target": { "type": "pattern", "ref": "PAT-000001", "field": "support_metrics" }, "growthPolicy": "reinforcement", "blocked": false, "summary": "重複命中既有 Pattern，每次通過後 occurrence_count + 1。" },
+    { "id": "add-episode-ref", "category": "pattern-growth", "title": "03 加入新 Episode ref", "actionType": "add-episode-ref", "prefix": "ADD-EPISODE", "target": { "type": "pattern", "ref": "PAT-000001", "field": "source_episode_refs" }, "growthPolicy": "reinforcement", "blocked": false, "summary": "新增 EPI-GROW-* 到 PAT-000001，source_episode_refs 會增加。" },
+    { "id": "repeat-reinforce", "category": "pattern-growth", "title": "04 重複強化同一 Pattern", "actionType": "reinforce-both", "prefix": "REINFORCE", "target": { "type": "pattern", "ref": "PAT-000001", "field": "support_metrics" }, "growthPolicy": "reinforcement", "blocked": false, "summary": "一次正式流程同時增加 support_count、occurrence_count 與 Episode ref。" },
+    { "id": "create-pattern-a", "category": "new-pattern", "title": "05 在 Impression A 新增 Pattern", "actionType": "create-pattern", "prefix": "CREATE-PATTERN", "target": { "type": "pattern", "parent": "IMP-000001", "field": "source_episode_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "新增候選 Pattern，通過後成為 IMP-000001 底下的新 Pattern 節點。" },
+    { "id": "create-second-pattern-a", "category": "new-pattern", "title": "06 在 Impression A 新增第二個 Pattern", "actionType": "create-pattern", "prefix": "CREATE-PATTERN", "target": { "type": "pattern", "parent": "IMP-000001", "field": "source_episode_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "可重複新增 P4、P5、P6...，讓同一 branch 變大。" },
+    { "id": "create-pattern-b", "category": "new-pattern", "title": "07 在 Impression B 新增 Pattern", "actionType": "create-pattern", "prefix": "CREATE-PATTERN-B", "target": { "type": "pattern", "parent": "IMP-000002", "field": "source_episode_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "在另一個 Impression 下長出新的 Pattern 分支。" },
+    { "id": "batch-pattern-candidates", "category": "new-pattern", "title": "08 連續批准 Pattern candidates", "actionType": "create-pattern", "prefix": "BATCH-PATTERN", "target": { "type": "pattern", "parent": "IMP-000001", "field": "source_episode_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "搭配 Repeat Same Scenario 可連續長出多個 Pattern。" },
+    { "id": "create-impression", "category": "new-impression", "title": "09 建立新 Impression", "actionType": "create-impression", "prefix": "CREATE-IMPRESSION", "target": { "type": "impression", "field": "source_pattern_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "新增一整個 Impression branch，包含 Pattern 與 Episode child。" },
+    { "id": "create-second-impression", "category": "new-impression", "title": "10 建立第二個 Impression", "actionType": "create-impression", "prefix": "CREATE-IMPRESSION", "target": { "type": "impression", "field": "source_pattern_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "可重複新增 IMP-000004、IMP-000005..." },
+    { "id": "grow-impression-with-pattern", "category": "new-impression", "title": "11 以新 Pattern 長大既有 Impression", "actionType": "create-pattern", "prefix": "GROW-IMPRESSION", "target": { "type": "pattern", "parent": "IMP-000003", "field": "source_pattern_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "在既有 Impression C 底下新增 Pattern，consolidation metrics 跟著變化。" },
+    { "id": "consolidate-candidates", "category": "new-impression", "title": "12 合併 Pattern candidates 成新 Impression", "actionType": "create-impression-multi", "prefix": "CONSOLIDATE", "target": { "type": "impression", "field": "source_pattern_refs" }, "growthPolicy": "structural", "blocked": false, "summary": "新增一個 Impression branch，內含兩個新 Pattern children。" },
+    { "id": "correct-pattern", "category": "revision", "title": "13 修正 Pattern metadata", "actionType": "correct-pattern", "prefix": "CORRECT-PATTERN", "target": { "type": "pattern", "ref": "PAT-000001", "field": "source_episode_refs" }, "growthPolicy": "revision", "blocked": false, "summary": "保留舊 Pattern，追加修正紀錄與 correction badge。" },
+    { "id": "correct-impression", "category": "revision", "title": "14 修正 Impression metadata", "actionType": "correct-impression", "prefix": "CORRECT-IMPRESSION", "target": { "type": "impression", "ref": "IMP-000001", "field": "retrieval_interface" }, "growthPolicy": "revision", "blocked": false, "summary": "明確 target field，修正 Impression retrieval metadata。" },
+    { "id": "deprecate-replace-pattern", "category": "revision", "title": "15 Deprecated Pattern 並建立 replacement", "actionType": "replace-pattern", "prefix": "REPLACE-PATTERN", "target": { "type": "pattern", "ref": "PAT-000010", "field": "source_episode_refs" }, "growthPolicy": "revision", "blocked": false, "summary": "舊 Pattern 留在樹上 faded，新 Pattern replacement 追加在旁邊。" },
+    { "id": "supersede-impression", "category": "revision", "title": "16 Supersede Impression branch", "actionType": "supersede-impression", "prefix": "SUPERSEDE-IMPRESSION", "target": { "type": "impression", "ref": "IMP-000002", "field": "source_pattern_refs" }, "growthPolicy": "revision", "blocked": false, "summary": "舊 Impression 變 superseded，新 revised branch 追加。" },
+    { "id": "blocked-direct-retrieval", "category": "blocked", "title": "17 阻擋 Retrieval 直接 mutation", "actionType": "blocked-direct-retrieval", "prefix": "BLOCK-RETRIEVAL", "target": { "type": "pattern", "ref": "PAT-000001", "field": "support_metrics" }, "growthPolicy": "blocked", "blocked": true, "blockedReason": "RetrievalResult 只能提出 LearningCandidate，不能直接修改 Pattern / Impression。" },
+    { "id": "blocked-no-approval", "category": "blocked", "title": "18 阻擋未批准 Candidate mutation", "actionType": "blocked-no-approval", "prefix": "BLOCK-NO-APPROVAL", "target": { "type": "pattern", "ref": "PAT-000001", "field": "support_metrics" }, "growthPolicy": "blocked", "blocked": true, "blockedReason": "MutationRecord 必須引用 approved LearningCandidate。" },
+    { "id": "blocked-audit-before-mutation", "category": "blocked", "title": "19 阻擋 mutation 前 append audit", "actionType": "blocked-audit-before-mutation", "prefix": "BLOCK-AUDIT", "target": { "type": "audit_record", "ref": "AUD-PENDING", "field": "mutation_record_ref" }, "growthPolicy": "blocked", "blocked": true, "blockedReason": "AuditRecord 必須引用已存在的 MutationRecord。" },
+    { "id": "blocked-forbidden-field", "category": "blocked", "title": "20 阻擋 forbidden field update", "actionType": "blocked-forbidden-field", "prefix": "BLOCK-FIELD", "target": { "type": "pattern", "ref": "PAT-000001", "field": "transition + _path" }, "growthPolicy": "blocked", "blocked": true, "blockedReason": "mutation_target_field 不可使用 deprecated / ambiguous field。" }
+  ],
+  "gateChecks": [
+    "candidate_exists",
+    "candidate_state_valid",
+    "target_object_type_allowed",
+    "mutation_action_allowed",
+    "mutation_target_field_explicit",
+    "evidence_exists",
+    "source_trace_preserved",
+    "evidence_boundary_preserved",
+    "retrieval_read_only_preserved",
+    "constitution_compatible",
+    "schema_compatible",
+    "audit_append_only_ready"
+  ],
+  "validationChecks": [
+    "Repeated scenario execution works",
+    "Same scenario can run multiple times",
+    "New Pattern nodes actually appear",
+    "New Impression nodes actually appear",
+    "support_count can increase repeatedly",
+    "MutationRecord and AuditRecord count increases over time",
+    "Blocked direct mutation remains blocked",
+    "Growth Summary updates correctly",
+    "Pattern keeps source_episode_refs",
+    "Impression keeps source_pattern_refs",
+    "No runtime field uses deprecated transition path",
+    "external_transition and basin_route_evidence remain separated"
+  ],
+  "forbiddenFields": ["transition + _path", "route", "path", "log_evidence"]
+}

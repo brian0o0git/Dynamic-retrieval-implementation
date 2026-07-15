@@ -1,0 +1,51 @@
+{
+  "initialAuditTrail": [
+    {
+      "audit_record_id": "AUD-000001",
+      "mutation_record_ref": "MUT-000001",
+      "learning_candidate_ref": "LC-000001",
+      "target_object_ref": "PAT-000001",
+      "approval_reason": "canonical Sprint 5 controlled support update",
+      "append_only": true,
+      "created_at": "2026-07-14T00:00:00Z"
+    }
+  ],
+  "auditTemplates": {
+    "add-pattern-support": {
+      "audit_record_id": "AUD-ADD-PATTERN-001",
+      "mutation_record_ref": "MUT-ADD-PATTERN-001",
+      "learning_candidate_ref": "LC-ADD-PATTERN-001",
+      "target_object_ref": "PAT-000001",
+      "approval_reason": "source Episode finalized; support update reviewed",
+      "append_only": true,
+      "created_at": "2026-07-14T00:10:00Z"
+    },
+    "create-pattern": {
+      "audit_record_id": "AUD-CREATE-PATTERN-001",
+      "mutation_record_ref": "MUT-CREATE-PATTERN-001",
+      "learning_candidate_ref": "LC-CREATE-PATTERN-001",
+      "target_object_ref": "PAT-000002",
+      "approval_reason": "PatternCandidate source_episode_refs preserved",
+      "append_only": true,
+      "created_at": "2026-07-14T00:20:00Z"
+    },
+    "create-impression": {
+      "audit_record_id": "AUD-CREATE-IMPRESSION-001",
+      "mutation_record_ref": "MUT-CREATE-IMPRESSION-001",
+      "learning_candidate_ref": "LC-CREATE-IMPRESSION-001",
+      "target_object_ref": "IMP-000004",
+      "approval_reason": "source_pattern_refs checked before consolidation",
+      "append_only": true,
+      "created_at": "2026-07-14T00:30:00Z"
+    },
+    "correct-memory": {
+      "audit_record_id": "AUD-CORRECT-001",
+      "mutation_record_ref": "MUT-CORRECT-001",
+      "learning_candidate_ref": "LC-CORRECT-001",
+      "target_object_ref": "PAT-000001",
+      "approval_reason": "explicit correction target field reviewed",
+      "append_only": true,
+      "created_at": "2026-07-14T00:40:00Z"
+    }
+  }
+}
